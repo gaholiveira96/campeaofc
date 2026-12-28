@@ -1,6 +1,6 @@
-// Service worker do CampeãoFC — cache offline (versão trocada a cada build)
-const CACHE = 'campeaofc2-31d6039dac';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
+// Service worker do Preleção — cache offline (versão trocada a cada build)
+const CACHE = 'campeaofc2-3f2d1ffd47';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './prelecao-180.png', './prelecao-192.png', './prelecao-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
