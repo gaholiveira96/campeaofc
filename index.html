@@ -3375,6 +3375,7 @@ function rolloverSeason(G, review) {
   const retired = [];
   for (const id in G.players) {
     const p = G.players[id];
+    if (p.retired) continue; // já parou: só está aqui pelo histórico
     // no outro calendário a temporada ainda está no meio: fecha em offTurn
     if (!p.club || !clubOff(G, G.clubs[p.club])) {
       if (p.st.ap > 0 || p.club) archiveStats(G, p, p.club);
@@ -3392,6 +3393,7 @@ function rolloverSeason(G, review) {
     if (!p.pre && shouldRetire(p)) retired.push(p);
   }
   // 5) aposentadorias
+  const retiredNames = retired.filter(p => p.club === G.userClub || p.ovr >= 80).sort((a, b) => (b.club === G.userClub) - (a.club === G.userClub) || b.ovr - a.ovr).map(p => p.name);
   for (const p of retired) retirePlayer(G, p);
   // 6) contratos que vencem
   const decided = {};
@@ -3439,7 +3441,7 @@ function rolloverSeason(G, review) {
   for (const mv of moves) if (mv.club === G.userClub) pushNews(G, { type: 'season', text: mv.up ? '⬆️ Acesso confirmado! O ' + uc.name + ' disputa a ' + G.leagues[mv.to].short + ' em ' + seasonLabel(G.season) + '.' : '⬇️ Rebaixamento: o ' + uc.name + ' jogará a ' + G.leagues[mv.to].short + '.', important: true });
   chalSeason(G, review);
   if (jump && G.chal) G.chal.s0++;
-  return { moves, retired: retired.filter(p => p.club === G.userClub || p.ovr >= 80).map(p => p.name) };
+  return { moves, retired: retiredNames };
 }
 
 function shouldRetire(p) {
@@ -4839,6 +4841,8 @@ function executeRestart(S) {
 }
 
 // ---------- passo principal ----------
+// gol que a tela ainda não mostrou. O aviso se apaga sozinho depois de alguns segundos: vazio não é gol novo
+function newGoal(S, seen) { return !!S.goalFlash && S.goalFlash !== seen; }
 function liveStep(S) {
   if (S.over || S.pausedFor) return;
   S.tick++;
@@ -5966,6 +5970,15 @@ function queueSub(S, side, outPid, inPid) {
   S.pendingSubs.push({ side, outPid, inPid });
   if (S.phase === 'dead' || S.pausedFor) applyPendingSubs(S);
   return null;
+}
+// jogador do usuário machucado: 'ask' = a tela pergunta quem entra; 'auto' = o assistente trocou; 'none' = não há troca possível.
+// Só 'ask' mantém o alerta: preso, ele travaria a partida em câmera lenta.
+function injuryCall(S) {
+  const T = S.teams[S.userSide], pid = S.injuryAlert;
+  if (S.autoUser) { const err = queueSub(S, S.userSide, pid, null); S.injuryAlert = null; return err ? 'none' : 'auto'; }
+  if (T.bench.length && T.subs + S.pendingSubs.filter(s => s.side === S.userSide).length < 5) return 'ask';
+  S.injuryAlert = null;
+  return 'none';
 }
 function applyPendingSubs(S) {
   if (!S.pendingSubs.length) return;
@@ -13387,7 +13400,7 @@ SCREENS.settings = {
       '<label class="chk"><input type="checkbox" data-change="setChk" data-k="autoSave"' + (st.autoSave ? ' checked' : '') + '> Salvar automaticamente</label>' +
       '<label class="chk"><input type="checkbox" data-change="setChk" data-k="quickAll"' + (st.quickAll ? ' checked' : '') + '> Simular meus jogos sem assistir (modo rápido)</label></div>' +
       stopHtml() + backupHtml() +
-      '<div class="card"><h3>Sobre</h3><p class="small">CampeãoFC · versão 737b695ad0 · dados de 27 ligas e ' + Object.keys(G.clubs).length + ' clubes. Funciona offline: instale pelo menu do navegador (“Instalar app” / “Adicionar à tela inicial”).</p></div></div>';
+      '<div class="card"><h3>Sobre</h3><p class="small">CampeãoFC · versão faec020d52 · dados de 27 ligas e ' + Object.keys(G.clubs).length + ' clubes. Funciona offline: instale pelo menu do navegador (“Instalar app” / “Adicionar à tela inicial”).</p></div></div>';
   },
 };
 ACTS.setSpeed = el => { UI.G.settings.matchSpeed = +el.dataset.v; render(); };
@@ -13570,18 +13583,22 @@ function matchLoop(now) {
       if (S.tick % 10 === 0) liveAI(S);
       L.acc -= DT;
       steps++;
-      if (S.over || S.pausedFor || S.goalFlash !== L.goalSeen || S.injuryAlert) break;
+      if (S.over || S.pausedFor || newGoal(S, L.goalSeen) || S.injuryAlert) break;
     }
     if (steps >= 80) L.acc = 0;
     // gol: segura a imagem e mostra o destaque
-    if (S.goalFlash && S.goalFlash !== L.goalSeen) {
+    if (newGoal(S, L.goalSeen)) {
       L.goalSeen = S.goalFlash;
       L.holdUntil = now + 2600;
       L.acc = 0;
       renderOverlay();
       refreshScore();
     }
-    if (S.injuryAlert && !S.autoUser) { L.panel = 'subs'; L.selOut = S.injuryAlert; refreshPanel(); toast('Jogador lesionado! Faça a substituição.', 'err'); }
+    if (S.injuryAlert) {
+      const pid = S.injuryAlert, r = injuryCall(S);
+      if (r === 'ask') { L.panel = 'subs'; L.selOut = pid; refreshPanel(); toast('Jogador lesionado! Faça a substituição.', 'err'); }
+      else if (r === 'none') toast(esc(UI.G.players[pid].name) + ' se machucou, mas não há mais troca possível. Ele segue em campo.', 'err');
+    }
     if (S.pausedFor || S.over) { renderOverlay(); refreshScore(); }
   }
   if (L.goalSeen && now >= L.holdUntil && L.overlayKind === 'goal') renderOverlay();
@@ -13872,7 +13889,8 @@ ACTS.mFinish = () => { const L = UI.live; finishUserMatch(L.m, L.S.res); };
 
 // ---------- painel de substituições e tática ----------
 ACTS.mPanel = el => { const L = UI.live; L.panel = el.dataset.p; L.selOut = L.selOut || null; refreshPanel(); };
-ACTS.mClosePanel = () => { const L = UI.live; L.panel = null; L.selOut = null; refreshPanel(); };
+// fechar sem trocar é uma decisão: ele segue em campo e o painel não volta sozinho
+ACTS.mClosePanel = () => { const L = UI.live; L.S.injuryAlert = null; L.panel = null; L.selOut = null; refreshPanel(); };
 function refreshPanel() {
   const L = UI.live;
   const box = document.getElementById('mModal');
