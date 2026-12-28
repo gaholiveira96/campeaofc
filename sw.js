@@ -1,5 +1,5 @@
 // Service worker do CampeãoFC — cache offline (versão trocada a cada build)
-const CACHE = 'campeaofc2-3bd60b27ce';
+const CACHE = 'campeaofc2-384b9663c2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
