@@ -14220,13 +14220,13 @@ SCREENS.settings = {
       '<label class="chk"><input type="checkbox" data-change="setChk" data-k="autoSave"' + (st.autoSave ? ' checked' : '') + '> Salvar automaticamente</label>' +
       '<label class="chk"><input type="checkbox" data-change="setChk" data-k="quickAll"' + (st.quickAll ? ' checked' : '') + '> Simular meus jogos sem assistir (modo rápido)</label></div>' +
       stopHtml() + backupHtml() +
-      '<div class="card"><h3>Sobre</h3><p class="small">Preleção, versão 3f2d1ffd47. Traz 27 ligas e ' + Object.keys(G.clubs).length + ' clubes. Funciona offline: instale pelo menu do navegador (“Instalar app” / “Adicionar à tela inicial”).</p></div></div>';
+      '<div class="card"><h3>Sobre</h3><p class="small">Preleção, versão 626eecbe61. Traz 27 ligas e ' + Object.keys(G.clubs).length + ' clubes. Funciona offline: instale pelo menu do navegador (“Instalar app” / “Adicionar à tela inicial”).</p></div></div>';
   },
 };
 ACTS.setSpeed = el => { UI.G.settings.matchSpeed = +el.dataset.v; render(); };
 ACTS.setChk = el => { UI.G.settings[el.dataset.k] = el.checked; };
 ACTS.exportSave = () => { const G = UI.G; exportSave(G).then(() => { markBackup(G); autoSave(); render(); toast('Backup salvo nos downloads do aparelho.', 'ok'); }).catch(e => toast('Falha: ' + esc(e.message), 'err')); };
-async function leaveToMenu() { UI.G = null; await refreshSlots(); go('menu'); }
+async function leaveToMenu() { UI.G = null; await refreshSlots(); if (UI.upd) return location.reload(); go('menu'); }
 ACTS.quitMenu = async () => {
   if (await autoSave(true)) return leaveToMenu();
   confirmBox('O jogo não foi salvo', 'Não foi possível salvar neste aparelho. Se sair agora, você perde o que fez desde o último save. Para guardar tudo, cancele e use “Fazer backup” em Ajustes.', 'Sair sem salvar', leaveToMenu, true);
@@ -14861,7 +14861,14 @@ async function boot() {
   render();
   const dev = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]sw\b/.test(location.search);
   if ('serviceWorker' in navigator && location.protocol !== 'file:' && !dev) {
-    navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW', e));
+    // versão nova baixada: na tela de abertura entra na hora; no meio da carreira, ao voltar para o menu
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!had || UI.upd) return;
+      UI.upd = true;
+      if (!UI.G && !UI.modal && (UI.screen === 'menu' || UI.screen === 'boot')) location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then(r => document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); })).catch(e => console.warn('SW', e));
   }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   await refreshSlots();
