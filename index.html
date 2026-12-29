@@ -1743,7 +1743,7 @@ const ATTR_GROUPS = [
 
 const POSITIONS = ['GOL', 'ZAG', 'LAT', 'VOL', 'MEI', 'PON', 'ATA'];
 const POS_LABEL = { GOL: 'Goleiro', ZAG: 'Zagueiro', LAT: 'Lateral', VOL: 'Volante', MEI: 'Meia', PON: 'Ponta', ATA: 'Atacante' };
-const POS_COLOR = { GOL: '#F4C451', ZAG: '#9DB8FF', LAT: '#9DB8FF', VOL: '#8DDCB0', MEI: '#8DDCB0', PON: '#FF9A7D', ATA: '#FF9A7D' };
+const POS_COLOR = { GOL: '#F4C451', ZAG: '#86A3FF', LAT: '#5CD3F2', VOL: '#4FC98A', MEI: '#C4E86B', PON: '#FF93CB', ATA: '#FF7A5F' };
 const POS_ORDER = { GOL: 0, ZAG: 1, LAT: 2, VOL: 3, MEI: 4, PON: 5, ATA: 6 };
 // posições "vizinhas" (adaptação razoável)
 const POS_NEAR = {
@@ -14348,7 +14348,7 @@ SCREENS.settings = {
       '<label class="chk"><input type="checkbox" data-change="setChk" data-k="autoSave"' + (st.autoSave ? ' checked' : '') + '> Salvar automaticamente</label>' +
       '<label class="chk"><input type="checkbox" data-change="setChk" data-k="quickAll"' + (st.quickAll ? ' checked' : '') + '> Simular meus jogos sem assistir (modo rápido)</label></div>' +
       stopHtml() + backupHtml() +
-      '<div class="card"><h3>Sobre</h3><p class="small">Preleção, versão 2c19047c7e. Traz 27 ligas e ' + Object.keys(G.clubs).length + ' clubes. Funciona offline: instale pelo menu do navegador (“Instalar app” / “Adicionar à tela inicial”).</p></div></div>';
+      '<div class="card"><h3>Sobre</h3><p class="small">Preleção, versão 6b8716e37f. Traz 27 ligas e ' + Object.keys(G.clubs).length + ' clubes. Funciona offline: instale pelo menu do navegador (“Instalar app” / “Adicionar à tela inicial”).</p></div></div>';
   },
 };
 ACTS.setSpeed = el => { UI.G.settings.matchSpeed = +el.dataset.v; render(); };
