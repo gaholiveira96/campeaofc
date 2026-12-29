@@ -1,5 +1,5 @@
 // Service worker do Preleção — cache offline (versão trocada a cada build)
-const CACHE = 'campeaofc2-1f79792598';
+const CACHE = 'campeaofc2-27eca2486f';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './anoitecer-180.png', './anoitecer-192.png', './anoitecer-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
