@@ -1662,6 +1662,10 @@ h3,.card h3,.card-h h3{font-size:16px;font-weight:700}
 .pj-neg .modal h3 { margin: 18px 0 8px; } .pj-neg .kv em { font-style: normal; font-size: 13px; } .pj-neg .kv em.up { color: var(--ok); } .pj-neg .kv em.dn { color: var(--red); } .pj-neg .modal > .btn.full { margin: 4px 0 10px; } .pj-neg .fchip { min-height: 44px; min-width: 44px; } .pj-neg .modal .pj-club { padding-right: 40px; } .pj-neg .modal .pj-id { padding-right: 40px; }
 #realList > p { margin: 14px 0 10px; } .pj .bottom .nav-btn .dot { transform: translateX(31px); }
 .pj-real { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 8px; } .pj-real button { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px; border: 0; border-radius: 12px; background: var(--panel); color: var(--text); font: inherit; text-align: left; cursor: pointer; } .pj-real button:hover { background: var(--panel2); } .pj-real span:nth-of-type(1) { flex: 1; min-width: 0; } .pj-real b { display: block; font-size: 14px; } .pj-real small { display: block; font-size: 13px; color: var(--muted); } .pj-wiz > .search-in { display: block; max-width: none; margin-bottom: 12px; } .pj-wiz > .search-in input { min-height: 44px; }
+.vd-top { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 16px; } .vd-top b { font-size: 30px; font-weight: 800; line-height: 1; letter-spacing: -.02em; } .vd-top small { color: var(--muted); font-size: 14px; }
+.vd-gs { grid-template-columns: minmax(0, 1fr); } .vd-gs small { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); }
+.vd-vs { width: 100%; border-collapse: collapse; margin: 4px 0 14px; table-layout: fixed; } .vd-vs th, .vd-vs td { padding: 8px 0; text-align: center; font-size: 14px; border-bottom: 1px solid var(--line); } .vd-vs th { font-weight: 700; overflow-wrap: anywhere; } .vd-vs td:nth-child(2) { color: var(--muted); font-size: 13px; } .vd-vs a { color: var(--sky); cursor: pointer; }
+.vd-of { padding: 12px 0; border-top: 1px solid var(--line); } .vd-of > b { font-size: 16px; } .vd-b3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; } .vd-b3 .btn { min-height: 44px; padding: 0 6px; } .pj-of .kv b { min-width: 0; } .pj-subs .dot.pt { display: inline-block; margin-left: 6px; }
 .pj-ofs { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; margin: 14px 0; } .pj-of { margin: 0 !important; display: flex; flex-direction: column; } .pj-of .btn { margin-top: auto; } .pj-of .kv { margin-bottom: 14px; }
 .pj-wiz .card { margin-bottom: 14px; } .pj-look { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 24px; align-items: start; } .pj-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 .pj-sw { display: flex; gap: 8px; flex-wrap: wrap; } .pj-sw button { width: 44px; height: 44px; border: 0; border-radius: 12px; cursor: pointer; } .pj-sw button.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--sky); } .pj-wiz .fchip { min-height: 40px; }
@@ -12138,7 +12142,7 @@ function proPlay(G, att, S) {
   if (ps && ps.min > 0) {
     Object.assign(e, { min: ps.min, in: ps.in, gl: ps.gl, as: ps.as, rt: ps.rt, mom: res.mom === p.id ? 1 : 0, yc: ps.yc || 0, rc: ps.rc || 0, inj: ps.inj ? ps.inj.name : null, l: S ? proLiveLine(S, p, ps) : proLine(p, ps) });
     const w = Math.sqrt(Math.min(1, ps.min / 90)), d = clamp((ps.rt - 6.5) * 2.4, -4, 5) * w + (e.mom ? 1.5 : 0) - (ps.rc ? 4 : 0) + (S ? 0 : P.att === 'ousado' && ps.rt < 6 ? -1.5 : P.att === 'simples' && ps.rt >= 6 ? 0.4 : 0);
-    proAdd(G, { trust: d, conf: (ps.rt - 6.5) * 5 * w + x * 1.2 + ps.gl * 2, fad: ps.min * 0.075 });
+    proAdd(G, { trust: d, conf: (ps.rt - 6.5) * 5 * w + x * 1.2 + ps.gl * 2, fad: ps.min * (fm(G).tm.nutri ? 0.066 : 0.075) });
     if (P.chance > 0) P.chance--;
     if (ps.rt > P.best.rt) P.best = { rt: ps.rt, s: G.season, d: G.day, opp: G.clubs[e.opp].name, gl: ps.gl, as: ps.as };
     if (!P.deb) { P.deb = { s: G.season, d: G.day, opp: G.clubs[e.opp].name }; e.deb = 1; proNews(G, 'Você estreou como profissional contra o ' + G.clubs[e.opp].name + '.', true); }
@@ -12152,6 +12156,7 @@ function proPlay(G, att, S) {
   }
   e.fx = { trust: round1(P.trust - before.trust), conf: round1(P.conf - before.conf), fad: round1(P.fad - before.fad) };
   P.log.push(e);
+  fmMatch(G, e, m);
   P.call = null; P.study = Math.max(0, P.study - 1);
   P.lastPlayed = P.log.length - 1;
   return e;
@@ -12204,7 +12209,7 @@ function proDay(G, deadline) {
   if (out.more) return out;
   const mv = proDealDay(G); // acordo com clube do outro calendário
   if (mv) out.stop = mv;
-  if (weekdayOf(G.season, G.day) === 1) { const s = proWeek(G), q = proMarketWeek(G); if (s || q) out.stop = mv || q || s; }
+  if (weekdayOf(G.season, G.day) === 1) { const s = proWeek(G), q = proMarketWeek(G), v = fmWeek(G); if (s || q || v) out.stop = mv || q || s || v; }
   const t = proTech(G);
   if (t && P.tid && t.id !== P.tid) {
     P.tid = t.id; P.trust = round1(clamp(50 + (P.trust - 50) * 0.25, 40, 60)); P.chance = 0;
@@ -12223,6 +12228,7 @@ function proMonth(G) {
     const c = G.clubs[q.club];
     q.value = calcValue(q.ovr, q.age, q.pot, c ? clubEcon(c) : 0.1);
   }
+  fmMonth(G);
   G.pro.tr = {};
   if (p.ovr > o) proNews(G, 'Você evoluiu: sua força foi de ' + o + ' para ' + p.ovr + '.');
   else if (p.ovr < o) proNews(G, 'Sua força caiu de ' + o + ' para ' + p.ovr + '.');
@@ -12237,7 +12243,7 @@ function proWeek(G) {
       if (hurt) { proAdd(G, { conf: 0.5 }); continue; } // vira fisioterapia
       P.tr[P.fund] = (P.tr[P.fund] || 0) + 1;
       proAdd(G, { fad: 6, trust: 0.6 });
-      if (chance(0.0035 * (1 + P.fad / 22))) {
+      if (chance(0.0035 * (1 + P.fad / 22) * (fm(G).tm.prep ? 0.6 : 1))) {
         const i = proWorld(G, () => rollInjury(G, p));
         p.inj = Math.max(2, Math.ceil(i.days * 0.6)); p.injName = i.name;
         proNews(G, 'Você se machucou no treino extra: ' + i.name.toLowerCase() + ', ' + plural(p.inj, 'dia') + ' fora.', true);
@@ -12332,22 +12338,27 @@ const PRO_EVENTS = {
   estudo: { q: 'O clube oferece um curso de idiomas', s: 'Duas noites por semana.', if: G => proMe(G).age <= 24, once: 1, o: [['Fazer o curso', { life: 4, fad: 3, lang: 1 }, 'Pode abrir portas lá fora.'], ['Deixar para depois', { fad: -2 }, 'Tem hora para tudo.']] },
 };
 function proEventRoll(G) {
-  const P = G.pro, L = Object.keys(PRO_EVENTS).filter(k => !((P.evCd[k] || 0) > G.playedDays) && (!PRO_EVENTS[k].if || PRO_EVENTS[k].if(G)));
+  const P = G.pro, L = Object.keys(PRO_EVENTS).filter(k => !PRO_EVENTS[k].iv && !((P.evCd[k] || 0) > G.playedDays) && (!PRO_EVENTS[k].if || PRO_EVENTS[k].if(G)));
   if (!L.length) return;
   const k = pick(L);
-  P.ev = { k, d: G.day };
+  P.ev = { k, d: G.day, x: { riv: (fmRival(G) || {}).name || null } };
   P.evCd[k] = PRO_EVENTS[k].once ? 1e9 : G.playedDays + 150;
 }
 function proEventPick(G, i) {
   const P = G.pro, E = P.ev && PRO_EVENTS[P.ev.k], o = E && E.o[i];
   if (!o) return null;
   const fx = Object.assign({}, o[1]);
+  // valores soltos acompanham o que você ganha: fração do salário do ano
+  if (fx.cash) fx.money = Math.max(-P.money, Math.round(fx.cash * Math.max(proMe(G).wage, 0.02) * 1e6) / 1e6);
+  if (fx.prom) fm(G).pm = { k: fx.prom };
+  if (E.iv && fm(G).tm.asses) for (const k of ['trust', 'fan', 'grp', 'riv']) if (fx[k] < 0) fx[k] *= 0.5; // assessor
   if (fx.pay) fx.money = -round2(P.money * fx.pay * 100) / 100;
   if (fx.tr) P.tr[P.fund] = (P.tr[P.fund] || 0) + fx.tr;
   if (fx.lang) P.lang = 1;
-  proAdd(G, fx);
+  fmApply(G, fx);
+  const q = evText(E.q, P.ev.x);
   P.ev = null;
-  return { q: E.q, t: o[2], fx };
+  return { q, t: o[2], fx };
 }
 
 // ---------- fim de temporada ----------
@@ -12377,6 +12388,7 @@ function proRollover(G, review, pick) {
   for (const n of review.awards) P.awards.push({ s: S, n });
   const avgR = review.rt;
   if (p.age <= 23 && review.ap >= 15 && avgR >= 6.8) { const u = Math.min(5 - (G.pro.potUp || 0), randInt(1, 2)); if (u > 0) { G.pro.potUp = (G.pro.potUp || 0) + u; p.pot = clamp(p.pot + u, p.ovr, 95); } } // no máximo +5 na carreira
+  fmSeason(G);
   let moves;
   proWorld(G, () => {
     const on = id => !isOff(G, id), yearLen = calYearLen(G);
@@ -12428,6 +12440,7 @@ function proRollover(G, review, pick) {
     const h = G.history.clubs[G.history.clubs.length - 1]; if (h) h.to = S;
     G.history.clubs.push({ club: c.id, name: c.name, from: G.season, to: null });
     p.num = 0; assignNumbers(G, c);
+    fmMove(G, from);
     P.mv = pick && !pick.renew && !pick.off ? G.playedDays : -999; // quem volta de empréstimo já pode conversar com o mercado
     proNews(G, (pick && !pick.renew && !pick.off ? 'Você é jogador do ' : 'O empréstimo acabou e você está de volta ao ') + c.name + '. Contrato até o fim de ' + seasonLabel(p.until) + '.', true);
   } else if (pick && pick.stay) proNews(G, 'O ' + c.name + ' comprou você em definitivo. Contrato até o fim de ' + seasonLabel(p.until) + '.', true);
@@ -13096,7 +13109,7 @@ function proAskChance(G, o, q) {
   const A = proAg(G), others = (G.pro.ofs || []).filter(x => x !== o && x.k === 'def').length;
   const press = (q.wage <= o.wage / o.w0 + 0.001 ? 0 : q.wage - 1) + Math.max(0, q.luv - 1) * 0.1 + Math.abs(q.years - o.y0) * 0.05 + (q.cm === 'b' ? 0.08 : q.cm === 'a' ? -0.04 : 0);
   if (press <= 0) return 0.97;
-  const lev = A.neg / 100 + o.room + (o.role === 'Titular' ? 0.06 : o.role === 'Disputa por vaga' ? 0 : -0.04) + Math.min(0.1, others * 0.05) + (proForm(G) >= 7.1 ? 0.06 : 0);
+  const lev = A.neg / 100 + o.room + (o.role === 'Titular' ? 0.06 : o.role === 'Disputa por vaga' ? 0 : -0.04) + Math.min(0.1, others * 0.05) + (proForm(G) >= 7.1 ? 0.06 : 0) + (fm(G).fame - 30) * 0.001;
   return clamp(0.98 - press * 3 + lev * 1.3, 0.03, 0.97);
 }
 function proAskClean(o, q) { return { wage: clamp(+q.wage || 1, 1, 2), luv: clamp(+q.luv || 1, 1, 3), years: clamp(Math.round(+q.years || o.y0), 1, 5), cm: PRO_CLAUSE[q.cm] ? q.cm : 'n' }; }
@@ -13138,7 +13151,7 @@ function proRenewWait(G) {
   const a = 150 - (G.playedDays - (P.sgn == null ? -999 : P.sgn)), b = (P.rnW || 0) - G.playedDays, d = Math.max(a, b);
   return d > 0 ? (a >= b ? 'Seu contrato é recente' : 'O clube pediu um tempo') + '. Nova conversa em ' + plural(d, 'dia') + '.' : null;
 }
-function proRenewChance(G) { const P = G.pro, p = proMe(G), m = proMarketWage(G, proClub(G), P.trust); return clamp(0.4 + (P.trust - 45) * 0.012 + (proForm(G) - 6.5) * 0.3 + (m / p.wage - 1) * 0.35 + proAg(G).neg / 150 + (p.until <= G.season ? 0.15 : 0), 0.05, 0.95); }
+function proRenewChance(G) { const P = G.pro, p = proMe(G), m = proMarketWage(G, proClub(G), P.trust); return clamp(0.4 + (P.trust - 45) * 0.012 + (proForm(G) - 6.5) * 0.3 + (m / p.wage - 1) * 0.35 + proAg(G).neg / 150 + (p.until <= G.season ? 0.15 : 0) + (fm(G).fan - 50) * 0.004, 0.05, 0.95); }
 function proAskRenew(G) {
   if (proRenewWait(G)) return null;
   const P = G.pro, c = proClub(G).name;
@@ -13221,6 +13234,7 @@ function proMove(G, o) {
   if (p.st !== old) P.base = null; // o outro calendário abre uma temporada nova
   P.deal = null;
   proArrive(G, S, o.k === 'emp');
+  fmMove(G, from);
   p.num = 0; assignNumbers(G, c);
   proNews(G, o.k === 'emp' ? 'Você foi emprestado ao ' + c.name + ' até o fim da temporada.' : 'Você é jogador do ' + c.name + '. Contrato até o fim de ' + u.lb + '.', true);
 }
@@ -13284,6 +13298,255 @@ function startProReal(G, pid, o) {
   proNews(G, 'Começa a sua história como ' + p.name + ', no ' + c.name + '. Contrato até o fim de ' + seasonLabel(p.until) + '.', true);
   return p;
 }
+
+// ===== 40-fame.js =====
+// ============================================================
+// Carreira de jogador: vida e fama
+//   P.vd = { fame, fan, grp (0 a 100: fama, torcida do clube atual, elenco), old {clube: torcida}, idol {clube: ano}, n {clube: jogos},
+//            rv { pid, rel, d } rival de posição, sp [contratos], so [ofertas], sn { d, ... } redes, pm promessa,
+//            tm { prep, nutri, psico, asses } equipe, home 0-3, done { pais, social }, inv { rf, im, ng }, inv0 aplicado, iv dia da última entrevista }
+// ============================================================
+const FM_LEVELS = [[88, 'Estrela mundial'], [72, 'Estrela internacional'], [55, 'Famoso no país'], [38, 'Nome conhecido'], [20, 'Promessa'], [0, 'Pouco conhecido']];
+const FM_SLOTS = {
+  chuteira: { n: 'Chuteira', d: 'A marca que você calça em campo.', min: 8, m: 1, b: ['Raio', 'Trava Nove', 'Pampa Sport', 'Corsa', 'Volpe'] },
+  imagem: { n: 'Embaixador', d: 'Seu rosto na campanha de uma marca.', min: 28, m: 0.9, b: ['Banco Horizonte', 'Guaraná Serra', 'Auto Vale', 'Relógios Âncora', 'Telecom Lume'] },
+  digital: { n: 'Campanha digital', d: 'Publicações pagas nas suas redes.', min: 45, m: 0.6, b: ['Entrega Já', 'Loja do Craque', 'Fone Mais', 'Nutri Forte', 'Viaja Aí'] },
+};
+const FM_TEAM = {
+  prep: { n: 'Preparador físico', d: 'Menos desgaste toda semana e menos risco no treino extra.', c: 0.06 },
+  nutri: { n: 'Nutricionista', d: 'Os jogos cansam menos.', c: 0.04 },
+  psico: { n: 'Psicólogo do esporte', d: 'Segura a confiança nas fases ruins.', c: 0.04 },
+  asses: { n: 'Assessor de imprensa', d: 'Entrevistas e publicações dão menos problema.', c: 0.05 },
+};
+const FM_HOMES = [{ n: 'Alojamento do clube', c: 0, w: 0 }, { n: 'Apartamento', c: 0.12, w: 0.8 }, { n: 'Casa com quintal', c: 0.8, w: 1.5 }, { n: 'Mansão', c: 5, w: 2.2 }];
+const FM_DEEDS = {
+  pais: { n: 'Casa para a família', d: 'O sonho antigo de quem te levou ao primeiro treino.', c: 0.3, fx: { life: 22, conf: 5 } },
+  social: { n: 'Projeto social no seu bairro', d: 'Uma escolinha com o seu nome.', c: 0.6, fx: { life: 10, fan: 8, fame: 3 } },
+};
+const FM_INV = {
+  rf: { n: 'Renda fixa', d: 'Rende pouco e nunca cai.', m: 0.0045, s: 0 },
+  im: { n: 'Imóveis para alugar', d: 'Rende mais, com meses fracos.', m: 0.0075, s: 0.01 },
+  ng: { n: 'Negócio próprio', d: 'Pode crescer muito ou dar prejuízo.', m: 0.011, s: 0.055 },
+};
+const FM_POSTS = {
+  treino: { n: 'Mostrar o treino', d: 'Seguro: a torcida gosta de ver trabalho.', fx: { fan: 2, trust: 0.8 }, bad: 0.06, bt: 'Acharam que você treina mais para a câmera do que para o jogo.', bx: { fan: -2 }, t: 'Muita gente elogiou a dedicação.' },
+  grupo: { n: 'Bastidores com o elenco', d: 'Aproxima você dos colegas.', fx: { grp: 4, fan: 1, fame: 0.3 }, bad: 0.12, bt: 'Um colega não gostou de aparecer.', bx: { grp: -4 }, t: 'O vestiário entrou na brincadeira.' },
+  familia: { n: 'Momento com a família', d: 'Mostra quem você é fora de campo.', fx: { life: 3, fan: 1, fame: 0.3 }, bad: 0.05, bt: 'Os comentários passaram do ponto.', bx: { life: -4 }, t: 'Uma chuva de mensagens de carinho.' },
+  resposta: { n: 'Responder a um crítico', d: 'Dá o que falar. Pode sair pela culatra.', fx: { fame: 1.6, conf: 4, fan: 2 }, bad: 0.42, bt: 'A resposta virou polêmica e o clube não gostou.', bx: { fan: -5, trust: -3, fame: 1 }, t: 'A torcida comprou a sua briga.' },
+};
+
+// ---------- estado ----------
+function fm(G) {
+  const P = G.pro;
+  if (!P.vd) { P.vd = { fame: 0, fan: 50, grp: 50, old: {}, idol: {}, rv: null, sp: [], so: [], sn: { d: -99 }, pm: null, tm: {}, home: 0, done: {}, inv: { rf: 0, im: 0, ng: 0 }, inv0: 0, iv: -99, earn: 0 }; P.vd.fame = round1(fmTarget(G)); }
+  return P.vd;
+}
+// fama que a carreira sustenta hoje: nível, vitrine do clube, fase e o que você já ganhou
+function fmTarget(G) {
+  const P = G.pro, p = proMe(G), c = proClub(G), T = proTotals(G), seen = P.real ? 1 : clamp(0.25 + T.ap / 40, 0.25, 1);
+  return clamp((Math.max(0, p.ovr - 58) * 1.75 + Math.max(0, c.fame - 40) * 0.35 + (proForm(G) - 6.6) * 10) * seen + Math.min(12, P.titles.length * 1.5) + Math.min(12, P.awards.length * 2) + Math.min(8, (P.caps || 0) * 2), 1, 100);
+}
+function fmLabel(v) { return FM_LEVELS.find(x => v >= x[0])[1]; }
+function fmFollowers(v) { return Math.round(Math.pow(10, 3 + v * 0.05)); }
+function fmCount(n) { return n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.', ',') + (n >= 2e6 ? ' milhões' : ' milhão') : n >= 1000 ? Math.round(n / 1000) + ' mil' : String(n); }
+function fmFanLabel(v) { return v >= 88 ? 'Ídolo' : v >= 70 ? 'Querido' : v >= 45 ? 'Bem visto' : v >= 28 ? 'Sob cobrança' : 'Vaiado'; }
+function fmGrpLabel(v) { return v >= 75 ? 'Líder do grupo' : v >= 55 ? 'Enturmado' : v >= 35 ? 'Na dele' : 'Isolado'; }
+function fmRelLabel(v) { return v >= 70 ? 'Parceiros' : v >= 40 ? 'Respeito' : v >= 20 ? 'Clima frio' : 'Rixa aberta'; }
+function fmAdd(G, fx) {
+  const V = fm(G);
+  // quanto mais perto do topo, mais difícil subir; quanto mais perto do fundo, menos ainda dá para cair
+  const ease = (v, d) => d > 0 ? clamp((100 - v) / 50, 0.12, 1) : clamp(v / 45, 0.3, 1);
+  for (const k of ['fame', 'fan', 'grp']) if (fx[k]) V[k] = round1(clamp(V[k] + fx[k] * ease(V[k], fx[k]), 0, 100));
+  if (fx.riv && V.rv) V.rv.rel = clamp(Math.round(V.rv.rel + fx.riv), 0, 100);
+}
+function fmApply(G, fx) { proAdd(G, fx); fmAdd(G, fx); }
+function fmPay(G, v) { G.pro.money = round2(Math.max(0, G.pro.money - v) * 1e4) / 1e4; }
+
+// ---------- rival de posição ----------
+function fmRival(G) {
+  const V = fm(G), p = proMe(G), R = V.rv, q = R && G.players[R.pid];
+  if (q && !q.retired && q.club === p.club && q.pos === p.pos) return q;
+  const L = proRivals(G), me = (L.find(x => x.p.me) || {}).v || p.ovr, o = L.filter(x => !x.p.me);
+  if (!o.length) { V.rv = null; return null; }
+  const n = minBy(o, x => Math.abs(x.v - me)).p;
+  V.rv = { pid: n.id, rel: 50, d: -99 };
+  return n;
+}
+function fmRivWait(G) { const R = fm(G).rv; return R ? Math.max(0, R.d + 21 - G.playedDays) : 0; }
+function fmDuelChance(G) { const q = fmRival(G), p = proMe(G); return q ? clamp(0.5 + (p.ovr - q.ovr) * 0.03 + (G.pro.conf - 50) * 0.004 - Math.max(0, G.pro.fad - 50) * 0.004, 0.08, 0.92) : 0; }
+const FM_RIV = {
+  duelo: { n: 'Desafiar no treino', d: 'Quem levar a melhor cresce com o técnico.' },
+  junto: { n: 'Treinar junto', d: 'Vocês se ajudam. Conta como um treino extra.' },
+  provoca: { n: 'Provocar em público', d: 'Chama atenção e esquenta o clima.' },
+};
+function fmRivDo(G, k) {
+  const q = fmRival(G), V = fm(G);
+  if (!q || !FM_RIV[k] || fmRivWait(G) || (k !== 'provoca' && proMe(G).inj > 0)) return null;
+  let r;
+  if (k === 'duelo') r = rand() < fmDuelChance(G) ? { ok: 1, t: 'Você levou a melhor sobre ' + q.name + ' e o técnico viu.', fx: { trust: 3, conf: 4, riv: -5, fad: 3 } } : { ok: 0, t: q.name + ' ganhou o duelo. Ele cumprimentou você no fim.', fx: { trust: -1.5, conf: -4, riv: 2, fad: 3 } };
+  else if (k === 'junto') { r = { ok: 1, t: q.name + ' topou. Os dois saíram ganhando.', fx: { riv: 10, grp: 2, fad: 4 } }; G.pro.tr[G.pro.fund] = (G.pro.tr[G.pro.fund] || 0) + 1; }
+  else r = { ok: 0, t: 'A frase sobre ' + q.name + ' rodou as redes. O vestiário ficou dividido.', fx: { riv: -18, grp: -5, trust: -2, conf: 4, fame: 1.2 } };
+  fmApply(G, r.fx); V.rv.d = G.playedDays;
+  return r;
+}
+
+// ---------- redes ----------
+function fmPostWait(G) { return Math.max(0, fm(G).sn.d + 7 - G.playedDays); }
+function fmPost(G, k) {
+  const V = fm(G), X = FM_POSTS[k];
+  if (!X || fmPostWait(G)) return null;
+  const bad = chance(X.bad * (V.tm.asses ? 0.5 : 1)), fx = Object.assign({}, bad ? X.bx : X.fx);
+  V.sn = { d: G.playedDays, k, bad: bad ? 1 : 0, t: bad ? X.bt : X.t, lk: Math.round(fmFollowers(V.fame) * randRange(0.04, 0.12) * (k === 'resposta' ? 2 : 1)) };
+  fmApply(G, fx);
+  return { ok: bad ? 0 : 1, t: V.sn.t, fx };
+}
+
+// ---------- patrocínio ----------
+function fmDealYear(V) { return 0.014 * Math.exp(V.fame * 0.062); }
+function fmOffers(G, k) {
+  const V = fm(G), S = FM_SLOTS[k], p = proMe(G), used = V.sp.map(x => x.n), B = shuffle(S.b.filter(n => !used.includes(n))), out = [], att = ['MEI', 'PON', 'ATA'].includes(p.pos), r = v => Math.max(0.002, round2(v * 1000) / 1000);
+  for (const tp of ['fixo', 'meta']) {
+    const y = fmDealYear(V) * S.m * randRange(0.9, 1.2), o = { id: G.nextNewsId++, k, n: B.pop(), tp, yr: r(tp === 'fixo' ? y : y * 0.65), years: tp === 'fixo' ? randInt(2, 3) : randInt(1, 2), exp: G.playedDays + 28, g: null };
+    if (tp === 'meta') o.g = { k: att ? 'ga' : 'ap', n: att ? (p.pos === 'ATA' ? 15 : 12) : 28, b: r(y * 0.8) };
+    out.push(o);
+  }
+  return out;
+}
+function fmGoalText(g) { return g.k === 'ga' ? g.n + ' gols ou assistências' : g.n + ' jogos no ano'; }
+function fmSign(G, id) {
+  const V = fm(G), o = V.so.find(x => x.id === +id);
+  if (!o || V.sp.some(x => x.k === o.k)) return null;
+  V.so = V.so.filter(x => x.k !== o.k);
+  V.sp.push({ k: o.k, n: o.n, yr: o.yr, left: o.years, g: o.g, now: 0 });
+  proNews(G, 'Você é o novo rosto da ' + o.n + ': ' + fmtMoney(o.yr) + ' por ano.', true);
+  fmAdd(G, { fame: 0.8 });
+  return o;
+}
+function fmNo(G, k) { const V = fm(G); V.so = V.so.filter(x => x.k !== k); }
+
+// ---------- dinheiro ----------
+function fmTeamCost(G, k) { return Math.max(0.0001, proMe(G).wage / 52 * FM_TEAM[k].c); } // por semana
+function fmTeam(G, k) { const V = fm(G); if (!FM_TEAM[k]) return false; if (V.tm[k]) delete V.tm[k]; else { if (G.pro.money < fmTeamCost(G, k) * 4) return false; V.tm[k] = 1; } return true; }
+function fmHome(G) { const V = fm(G), h = FM_HOMES[V.home + 1]; if (!h || G.pro.money < h.c) return false; fmPay(G, h.c); V.home++; fmApply(G, { life: 10 }); proNews(G, 'Endereço novo: ' + lowerFirst(h.n) + '.'); return true; }
+function fmDeed(G, k) { const V = fm(G), D = FM_DEEDS[k]; if (!D || V.done[k] || G.pro.money < D.c) return false; fmPay(G, D.c); V.done[k] = G.season; fmApply(G, D.fx); proNews(G, k === 'pais' ? 'Você deu uma casa nova para a sua família.' : 'Seu projeto social abriu as portas.', true); return true; }
+function fmInvSum(G) { const I = fm(G).inv; return I.rf + I.im + I.ng; }
+// f = fração do que está guardado (aplicar) ou do que está aplicado (resgatar)
+function fmInvest(G, k, f) { const V = fm(G), v = Math.floor(G.pro.money * clamp(f, 0, 1) * 1e6) / 1e6; if (!FM_INV[k] || v < 0.001) return 0; fmPay(G, v); V.inv[k] += v; V.inv0 += v; return v; }
+function fmRedeem(G, k, f) {
+  const V = fm(G), all = fmInvSum(G), v = V.inv[k] * clamp(f, 0, 1);
+  if (!(v > 0)) return 0;
+  V.inv0 = Math.max(0, V.inv0 * (1 - v / all)); V.inv[k] = f >= 1 ? 0 : V.inv[k] - v;
+  const got = v * (k === 'im' ? 0.97 : 1); // vender imóvel tem custo
+  G.pro.money = round2((G.pro.money + got) * 1e4) / 1e4;
+  return got;
+}
+function fmWorth(G) { return G.pro.money + fmInvSum(G) + sum(FM_HOMES.slice(1, fm(G).home + 1), h => h.c) * 0.8; }
+function fmMonth(G) {
+  const V = fm(G);
+  for (const k in FM_INV) if (V.inv[k] > 0) V.inv[k] = Math.max(0, V.inv[k] * (1 + FM_INV[k].m + (FM_INV[k].s ? gauss(0, FM_INV[k].s) : 0)));
+}
+
+// ---------- jogo ----------
+// chamado depois de cada partida do clube
+function fmMatch(G, e, m) {
+  const V = fm(G), P = G.pro, c = proClub(G);
+  if (!e.min || e.u) return;
+  const f0 = V.fan, w = Math.sqrt(Math.min(1, e.min / 90)), big = m.derby ? 1.5 : 1, low = e.rt < 6.4 && V.tm.psico ? 0.7 : 1;
+  if (low < 1) proAdd(G, { conf: (6.4 - e.rt) * 1.5 * w }); // psicólogo segura a queda
+  fmAdd(G, { fan: ((e.rt - 6.5) * 2.4 * w + e.gl * 1.6 + e.as * 0.8 + e.x * 0.7 - (e.rc ? 3 : 0)) * big, grp: e.as * 0.5 + e.x * 0.4 + (e.rt - 6.6) * 0.4, fame: Math.max(0, e.rt - 7.2) * 0.35 + e.gl * 0.12 + (e.mom ? 0.3 : 0) });
+  if (e.home) proAdd(G, { conf: clamp((V.fan - 50) * 0.04, -1.5, 1.5) }); // apoio ou cobrança em casa
+  for (const s of V.sp) if (s.g) s.now += s.g.k === 'ga' ? e.gl + e.as : 1;
+  if (V.pm && e.min >= 30) {
+    const ok = V.pm.k === 'gol' ? e.gl > 0 || e.as > 0 : e.x > 0;
+    fmApply(G, ok ? { fan: 7, fame: 1.5, conf: 3 } : { fan: -5, conf: -2 });
+    proNews(G, ok ? 'Promessa cumprida. A torcida lembra de quem tem palavra.' : 'Você prometeu e não cumpriu. A cobrança veio na saída do estádio.', true);
+    e.pm = ok ? 1 : -1; V.pm = null;
+  }
+  V.n = V.n || {}; V.n[c.id] = (V.n[c.id] || 0) + 1;
+  if (V.fan >= 88 && V.n[c.id] >= 60 && !V.idol[c.id]) { V.idol[c.id] = G.season; P.awards.push({ s: G.season, n: 'Ídolo da torcida do ' + c.name }); proNews(G, 'A torcida do ' + c.name + ' fez uma faixa com o seu rosto. Você virou ídolo.', true); }
+  e.fx.fan = round1(V.fan - f0);
+  fmAsk(G, e, m);
+}
+// a imprensa procura você depois do jogo
+function fmAsk(G, e, m) {
+  const V = fm(G), P = G.pro, hot = m.derby || e.gl >= 2 || e.g1 || e.deb || e.mom || e.rt < 5.6 || e.rc;
+  if (P.ev || e.min < 20 || G.playedDays - V.iv < (hot ? 7 : 14) || !chance((hot ? 0.65 : 0.22) + V.fame * 0.001)) return;
+  const x = { opp: G.clubs[e.opp].name, gl: e.gl, x: e.x, tec: proTechName(G), riv: (fmRival(G) || {}).name || 'um colega', club: proClub(G).name, derby: m.derby || null, rt: e.rt, bench: e.in > 0 }, L = Object.keys(PRO_EVENTS).filter(k => PRO_EVENTS[k].iv && PRO_EVENTS[k].iv(x, G) && !((P.evCd[k] || 0) > G.playedDays));
+  if (!L.length) return;
+  const k = pick(L);
+  P.ev = { k, d: G.day, x }; P.evCd[k] = G.playedDays + 90; V.iv = G.playedDays;
+}
+
+// ---------- semana ----------
+function fmWeek(G) {
+  const V = fm(G), P = G.pro, p = proMe(G), net = 1 - proAg(G).com;
+  V.fame = round1(clamp(V.fame + (fmTarget(G) - V.fame) * 0.05, 0, 100));
+  V.fan = round1(V.fan + (50 + V.fame * 0.06 + (V.done.social ? 3 : 0) - V.fan) * 0.025);
+  V.grp = round1(V.grp + (50 - V.grp) * 0.025);
+  const q = fmRival(G);
+  if (q && V.rv.rel >= 70) fmAdd(G, { grp: 0.4 }); else if (q && V.rv.rel < 20) proAdd(G, { life: -0.8 });
+  proAdd(G, { conf: clamp((V.grp - 50) * 0.02, -0.7, 0.7), life: FM_HOMES[V.home].w + (V.done.pais ? 0.4 : 0) });
+  // patrocínio paga por semana e toma tempo
+  if (V.sp.length) { const v = sum(V.sp, s => s.yr) / 52 * net; P.money = round2((P.money + v) * 1e4) / 1e4; V.earn += v; proAdd(G, { fad: V.sp.length * 0.7, life: -V.sp.length * 0.4 }); }
+  for (const k of Object.keys(V.tm)) {
+    const c = fmTeamCost(G, k);
+    if (P.money < c) { delete V.tm[k]; proNews(G, 'Sem dinheiro guardado, você dispensou: ' + lowerFirst(FM_TEAM[k].n) + '.', true); continue; }
+    P.money = round2((P.money - c) * 1e4) / 1e4;
+  }
+  if (V.tm.prep) proAdd(G, { fad: -3 });
+  if (V.tm.psico && P.conf < 50) proAdd(G, { conf: 1 });
+  V.so = V.so.filter(o => o.exp > G.playedDays);
+  if (P.over || P.end) return null;
+  for (const k in FM_SLOTS) if (V.fame >= FM_SLOTS[k].min && !V.sp.some(s => s.k === k) && !V.so.some(o => o.k === k) && chance(0.1)) {
+    V.so.push(...fmOffers(G, k));
+    proNews(G, 'Marcas querem você: ' + lowerFirst(FM_SLOTS[k].n) + '.', true);
+    return 'Marcas querem patrocinar você';
+  }
+  return null;
+}
+
+// ---------- mudança de clube e virada ----------
+function fmMove(G, fromId) {
+  const V = fm(G), c = proClub(G), hate = derbyName(G, fromId, c.id);
+  V.old[fromId] = V.fan;
+  V.fan = V.old[c.id] != null ? round1((V.old[c.id] + 55) / 2) : hate ? 30 : round1(clamp(46 + V.fame * 0.15, 40, 62));
+  if (hate) { V.old[fromId] = Math.min(20, V.old[fromId]); proNews(G, 'A torcida do ' + c.name + ' ainda desconfia: você veio do maior rival.', true); }
+  V.grp = 48; V.rv = null; V.pm = null;
+  fmRival(G);
+}
+// bônus e fim dos patrocínios. Devolve o que entrou, para o balanço
+function fmSeason(G) {
+  const V = fm(G), net = 1 - proAg(G).com, P = G.pro;
+  for (const s of V.sp) {
+    if (s.g) { if (s.now >= s.g.n) { P.money = round2((P.money + s.g.b * net) * 1e4) / 1e4; proNews(G, 'Meta da ' + s.n + ' cumprida: bônus de ' + fmtMoney(s.g.b) + '.', true); } s.now = 0; }
+    s.left--;
+  }
+  for (const s of V.sp) if (s.left <= 0) proNews(G, 'Terminou seu contrato com a ' + s.n + '.');
+  V.sp = V.sp.filter(s => s.left > 0);
+  V.earn = 0; V.pm = null;
+}
+
+// ---------- perguntas da imprensa e acontecimentos da vida fora de campo ----------
+// iv = pergunta depois do jogo (só com a condição); prom = promessa para o próximo jogo
+Object.assign(PRO_EVENTS, {
+  iv_gol: { iv: x => x.gl > 0, q: x => 'Você marcou contra o ' + x.opp + '. O que esse gol representa?', s: 'Pergunta na saída do campo.', o: [['“O mérito é do time”', { grp: 5, trust: 1.5, fan: 1 }, 'Os colegas ouviram e agradeceram.'], ['“Trabalhei muito por isso”', { conf: 3, fan: 2 }, 'Resposta firme, bem recebida.'], ['“E vem mais no próximo jogo”', { fan: 3, fame: 1, prom: 'gol' }, 'A torcida vai cobrar um gol ou uma assistência sua.']] },
+  iv_brilho: { iv: x => x.rt >= 7.8, q: x => 'Foi a sua melhor fase no ' + x.club + '?', s: 'Todo mundo quer falar com você hoje.', o: [['“Ainda tenho muito a melhorar”', { trust: 2.5, fan: 1 }, 'O técnico gostou da postura.'], ['“Quero jogar na seleção”', { fame: 1.8, conf: 3, trust: -1 }, 'A frase abriu os noticiários.'], ['“Estou no melhor momento”', { conf: 4, fan: 2, grp: -2 }, 'Confiança em alta. Alguns acharam exagero.']] },
+  iv_derrota: { iv: x => x.x < 0, q: x => 'O que faltou contra o ' + x.opp + '?', s: 'A derrota ainda dói.', o: [['“A culpa também é minha”', { grp: 5, fan: 3, conf: -2 }, 'O vestiário respeitou.'], ['“Faltou atitude ao time”', { fan: 3, grp: -7, fame: 0.8 }, 'A torcida concordou. O elenco, não.'], ['“A gente responde no próximo”', { fan: 3, prom: 'vit' }, 'Agora é vencer o próximo jogo em que você estiver em campo.']] },
+  iv_classico: { iv: x => !!x.derby, q: x => 'Clássico é diferente?', s: x => 'O ' + (x.derby || 'jogo') + ' sempre rende assunto.', o: [['“Respeito o rival”', { trust: 1.5, grp: 1 }, 'Resposta de quem conhece o tamanho do jogo.'], ['“Aqui quem manda somos nós”', { fan: 7, fame: 1.5, trust: -2 }, 'A arquibancada adotou a frase.']] },
+  iv_mal: { iv: x => x.rt < 5.8, q: () => 'A torcida cobrou a sua atuação. Como você responde?', s: 'Não foi a sua noite.', o: [['“Eles têm razão”', { fan: 5, conf: -3 }, 'A cobrança virou apoio.'], ['“Ninguém cobra mais do que eu”', { conf: 2, fan: 1, trust: 1 }, 'O técnico viu maturidade.'], ['“Não ouço quem está de fora”', { conf: 5, fan: -7, fame: 0.8 }, 'A frase pegou mal na arquibancada.']] },
+  iv_banco: { iv: x => x.bench, q: x => 'Você entrou no segundo tempo. Está satisfeito com ' + x.tec + '?', s: 'O repórter quer manchete.', o: [['“Estou aqui para ajudar”', { trust: 3, grp: 2 }, 'O técnico agradeceu em particular.'], ['“Quero começar jogando”', { conf: 3, trust: -3, fan: 2 }, 'Virou assunto na coletiva dele.']] },
+  iv_rival: { iv: x => x.riv !== 'um colega', q: x => 'Quem está melhor hoje: você ou ' + x.riv + '?', s: 'Pergunta de quem quer ver briga.', o: [['“Ele me faz melhorar”', { riv: 10, grp: 3 }, 'Ele mandou mensagem agradecendo.'], ['“O técnico escolhe”', { trust: 1.5 }, 'Assunto encerrado.'], ['“Eu, sem dúvida”', { riv: -14, conf: 4, fame: 1, trust: -1 }, 'Ele leu. Todo mundo leu.']] },
+  iv_vitoria: { iv: x => x.x > 0, q: x => 'Até onde o ' + x.club + ' pode chegar?', s: 'O time venceu e o clima é bom.', o: [['“Um jogo de cada vez”', { trust: 2 }, 'O técnico repetiria a mesma frase.'], ['“Dá para sonhar com título”', { fan: 5, fame: 0.6, trust: -1 }, 'A torcida saiu cantando.']] },
+  v_marca: { q: 'Uma marca quer gravar no dia de folga', s: 'O cachê é bom, mas era o seu descanso.', if: G => fm(G).fame >= 25, o: [['Gravar', { cash: 0.1, fad: 7, fame: 1 }, 'O dinheiro caiu na conta.'], ['Descansar', { fad: -8, life: 3 }, 'O corpo agradeceu.']] },
+  v_fake: { q: 'Uma notícia falsa sobre você viralizou', s: 'Estão dizendo que você quer sair do clube.', if: G => fm(G).fame >= 20, o: [['Desmentir com calma', { fan: 3, trust: 1 }, 'A história morreu em um dia.'], ['Processar o autor', { cash: -0.04, fame: 1, conf: 2 }, 'Deu trabalho, mas serviu de exemplo.'], ['Ignorar', { fan: -4 }, 'Muita gente acreditou.']] },
+  v_crianca: { q: 'Um garoto esperou você por horas no portão', s: 'Você está atrasado para o treino.', o: [['Parar e conversar', { fan: 5, life: 4, trust: -1 }, 'O vídeo do abraço rodou a cidade.'], ['Acenar e entrar', { trust: 1, fan: -1 }, 'Você chegou na hora.']] },
+  v_colega: { q: 'Um colega de time passa por um momento difícil', s: 'Ele não quer falar com o técnico.', o: [['Ouvir e ajudar', { grp: 7, life: 1, fad: 2 }, 'O grupo inteiro soube do gesto.'], ['Avisar o técnico', { trust: 3, grp: -3 }, 'O clube cuidou dele. Alguns acharam que você falou demais.']] },
+  v_primo: { q: 'Um primo pede dinheiro para abrir um negócio', s: 'Ele nunca trabalhou com isso.', if: G => G.pro.money > 0.05, o: [['Emprestar', { cash: -0.06, life: 5 }, 'Ele prometeu pagar. Um dia.'], ['Oferecer um emprego a ele', { cash: -0.02, life: 3 }, 'Ele agora ajuda na sua rotina.'], ['Dizer não', { life: -5 }, 'O almoço de domingo ficou em silêncio.']] },
+  v_rival: { q: x => (x && x.riv || 'Seu rival de posição') + ' convidou você para jantar', s: 'Vocês disputam a mesma vaga.', if: G => !!fmRival(G), o: [['Ir ao jantar', { riv: 14, life: 2 }, 'Fora do campo, ele é gente boa.'], ['Recusar com educação', { riv: -4, conf: 1 }, 'Cada um na sua.']] },
+  v_torcida: { q: 'A torcida organizada quer uma conversa', s: 'Eles esperam na porta do centro de treinamento.', if: G => fm(G).fan < 38, o: [['Conversar de frente', { fan: 9, life: -2 }, 'Olho no olho, a cobrança diminuiu.'], ['Sair pela porta dos fundos', { fan: -4, fad: -1 }, 'Alguém filmou.']] },
+  v_capa: { q: 'Uma revista quer você na capa', s: 'A sessão de fotos dura um dia inteiro.', if: G => fm(G).fame >= 40, o: [['Aceitar', { fame: 2.5, fad: 5, grp: -1 }, 'Sua foto está em toda banca.'], ['Levar dois colegas junto', { fame: 1.2, grp: 6, fad: 4 }, 'A capa ficou ainda melhor.'], ['Agradecer e recusar', { trust: 1.5 }, 'O técnico gostou do foco.']] },
+});
+function evText(v, x) { return typeof v === 'function' ? v(x || { opp: 'adversário', club: 'clube', tec: 'o técnico', riv: 'um colega' }) : v; }
 
 // ===== 50-ui-core.js =====
 // ============================================================
@@ -15880,7 +16143,7 @@ SCREENS.settings = {
       '<label class="chk"><input type="checkbox" data-change="setChk" data-k="autoSave"' + (st.autoSave ? ' checked' : '') + '> Salvar automaticamente</label>' +
       '<label class="chk"><input type="checkbox" data-change="setChk" data-k="quickAll"' + (st.quickAll ? ' checked' : '') + '> Simular meus jogos sem assistir (modo rápido)</label></div>' +
       stopHtml() + backupHtml() +
-      '<div class="card"><h3>Sobre</h3><p class="small">Preleção, versão 63c43e6478. Traz 27 ligas e ' + Object.keys(G.clubs).length + ' clubes. Funciona offline: instale pelo menu do navegador (“Instalar app” / “Adicionar à tela inicial”).</p></div></div>';
+      '<div class="card"><h3>Sobre</h3><p class="small">Preleção, versão 9500eed5b1. Traz 27 ligas e ' + Object.keys(G.clubs).length + ' clubes. Funciona offline: instale pelo menu do navegador (“Instalar app” / “Adicionar à tela inicial”).</p></div></div>';
   },
 };
 ACTS.setSpeed = el => { UI.G.settings.matchSpeed = +el.dataset.v; render(); };
@@ -19085,7 +19348,7 @@ ACTS.skCamp = () => { if (!startCamp(UI.G)) return; autoSave(); toast('Campanha 
 // Interface: carreira de jogador (criação, Hoje, Jogador, Temporada, Carreira e fim de temporada)
 //   Motor em 37-pro.js. Telas: pro (abas em UI.tab.pro), profim (balanço e propostas), prosum (carreira encerrada).
 // ============================================================
-const PRO_TABS = [{ k: 'hoje', n: 'Hoje', i: 'sun' }, { k: 'eu', n: 'Jogador', i: 'shirt' }, { k: 'temp', n: 'Temporada', i: 'trophy' }, { k: 'merc', n: 'Contrato', i: 'swap' }, { k: 'carr', n: 'Carreira', i: 'star' }];
+const PRO_TABS = [{ k: 'hoje', n: 'Hoje', i: 'sun' }, { k: 'eu', n: 'Jogador', i: 'shirt' }, { k: 'vida', n: 'Vida', i: 'heart' }, { k: 'temp', n: 'Temporada', i: 'trophy' }, { k: 'merc', n: 'Carreira', i: 'star' }]; // Carreira = Contrato (merc) e História (carr)
 const PRO_SCREENS = ['pro', 'profim', 'prosum', 'settings', 'menu', 'boot', 'match'];
 TAB_DEF.pro = 'hoje';
 function isPro() { return !!(UI.G && UI.G.mode === 'pro'); }
@@ -19114,8 +19377,8 @@ function proFace(L, colors, size) {
 
 // ---------- casca ----------
 function proShell(body) {
-  const G = UI.G, p = proMe(G), c = G.clubs[G.userClub], cur = UI.screen === 'pro' ? UI.tab.pro || 'hoje' : UI.screen === 'settings' ? 'carr' : '';
-  const nav = kb => PRO_TABS.map((t, i) => '<button class="nav-btn' + (cur === t.k ? ' on" aria-current="page' : '') + '" data-act="proTab" data-k="' + t.k + '">' + icon(t.i) + '<span>' + t.n + '</span>' + (t.k === 'hoje' && G.pro.ev ? '<i class="dot">1</i>' : t.k === 'merc' && ofList(G).length ? '<i class="dot">' + ofList(G).length + '</i>' : '') + (kb ? '<span class="kb">' + (i + 1) + '</span>' : '') + '</button>').join('');
+  const G = UI.G, p = proMe(G), c = G.clubs[G.userClub], at = UI.screen === 'pro' ? UI.tab.pro || 'hoje' : UI.screen === 'settings' ? 'carr' : '', cur = at === 'carr' ? 'merc' : at;
+  const nav = kb => PRO_TABS.map((t, i) => '<button class="nav-btn' + (cur === t.k ? ' on" aria-current="page' : '') + '" data-act="proTab" data-k="' + t.k + '">' + icon(t.i) + '<span>' + t.n + '</span>' + (t.k === 'hoje' && G.pro.ev ? '<i class="dot">1</i>' : t.k === 'merc' && ofList(G).length ? '<i class="dot">' + ofList(G).length + '</i>' : t.k === 'vida' && fm(G).so.length ? '<i class="dot">' + new Set(fm(G).so.map(o => o.k)).size + '</i>' : '') + (kb ? '<span class="kb">' + (i + 1) + '</span>' : '') + '</button>').join('');
   return '<div class="shell pj"><header class="top at-home"><div class="top-club" data-act="proTab" data-k="hoje" title="Hoje">' + crest(c, 36) + '<div><b>' + esc(p.name) + '</b><small class="hide-m">' + esc(c.name) + ', ' + seasonLabel(G.season) + '</small><small class="top-day js-day">' + fmtDate(G.season, G.day) + '</small></div></div>' +
     '<div class="top-date"><b class="js-day">' + fmtDate(G.season, G.day) + '</b><small>' + esc(G.leagues[c.league].short) + '</small></div><div class="top-money"><small>Guardado</small><b>' + fmtMoney(G.pro.money) + '</b></div>' +
     '<button class="top-me" data-act="proTab" data-k="eu" aria-label="Seu jogador">' + proFace(G.pro.look, c.colors, 40) + '</button></header>' +
@@ -19126,7 +19389,7 @@ ACTS.proTab = el => go('pro', { tab: el.dataset.k });
 SCREENS.pro = {
   render: () => {
     const G = UI.G, t = UI.tab.pro || 'hoje';
-    return '<div class="page home pj-p"><h1 class="' + (t === 'hoje' ? 'sr' : 'pj-h1') + '">' + PRO_TABS.find(x => x.k === t).n + '</h1>' + ({ hoje: proHoje, eu: proEu, temp: proTemp, merc: proMerc, carr: proCarr }[t] || proHoje)(G) + '</div>';
+    return '<div class="page home pj-p"><h1 class="' + (t === 'hoje' ? 'sr' : 'pj-h1') + '">' + PRO_TABS.find(x => x.k === (t === 'carr' ? 'merc' : t)).n + '</h1>' + (t === 'merc' || t === 'carr' ? '<div class="pl-subs pj-subs">' + [['merc', 'Contrato'], ['carr', 'História']].map(([k, n]) => '<button class="pl-sub' + (k === t ? ' on" aria-current="true' : '') + '" data-act="proTab" data-k="' + k + '">' + n + '</button>').join('') + '</div>' : '') + ({ hoje: proHoje, eu: proEu, vida: proVida, temp: proTemp, merc: proMerc, carr: proCarr }[t] || proHoje)(G) + '</div>';
   },
 };
 
@@ -19155,8 +19418,8 @@ function proHero(G) {
 function proAskPre(G) { const A = LC_ASK[lcAsk(G)]; return A ? '<p class="lc-ask pre"><span>O técnico pede</span><b>' + A.n + '</b><small>' + A.d + '</small></p>' : ''; }
 const proSig = v => (v > 0 ? 'up' : v < 0 ? 'dn' : '');
 function proFx(fx) {
-  const N = { trust: 'Técnico', conf: 'Confiança', fad: 'Desgaste', life: 'Vida pessoal' };
-  return '<div class="pj-fx">' + Object.keys(N).filter(k => fx[k] && Math.round(Math.abs(fx[k]) * 10) >= 5).map(k => { const v = Math.round(fx[k]) || Math.sign(fx[k]); return '<span class="' + proSig(k === 'fad' ? -v : v) + '">' + N[k] + ' <b>' + signed(v) + '</b></span>'; }).join('') + '</div>';
+  const N = { trust: 'Técnico', conf: 'Confiança', fad: 'Desgaste', life: 'Vida pessoal', fame: 'Fama', fan: 'Torcida', grp: 'Elenco', riv: 'Rival' };
+  return '<div class="pj-fx">' + Object.keys(N).filter(k => fx[k] && Math.round(Math.abs(fx[k]) * 10) >= 5).map(k => { const v = Math.round(fx[k]) || Math.sign(fx[k]); return '<span class="' + proSig(k === 'fad' ? -v : v) + '">' + N[k] + ' <b>' + signed(v) + '</b></span>'; }).join('') + (fx.money && Math.abs(fx.money) >= 0.0005 ? '<span class="' + proSig(fx.money) + '">Dinheiro <b>' + (fx.money > 0 ? '+' : '−') + fmtMoney(Math.abs(fx.money)) + '</b></span>' : '') + '</div>';
 }
 function proResHtml(G, e) {
   const p = proMe(G), c = G.clubs[p.club], o = G.clubs[e.opp], w = e.x > 0 ? 'Vitória' : e.x < 0 ? 'Derrota' : 'Empate', played = e.min > 0 && !e.u, L = e.l || {};
@@ -19169,12 +19432,12 @@ function proResHtml(G, e) {
     '<h2 class="pj-head">' + head + '</h2>' + (played ? '<div class="pj-note"><span class="rt ' + (e.rt >= 7.3 ? 'hi' : e.rt < 5.8 ? 'lo' : '') + '">' + fmtDec(e.rt.toFixed(1)) + '</span><div><b>Sua nota</b><small>' + e.min + ' minutos' + (e.in ? ', entrou aos ' + e.in : '') + '</small></div></div>' +
       '<div class="pj-kpi">' + (p.pos === 'GOL' ? kpi(L.sav || 0, 'defesas') + kpi(e.ga, 'gols sofridos') : kpi(e.gl, e.gl === 1 ? 'gol' : 'gols') + kpi(e.as, e.as === 1 ? 'assistência' : 'assistências') + kpi(L.sho || 0, 'finalizações') + kpi(L.tk || 0, 'desarmes') + kpi(L.dri || 0, 'dribles')) + kpi(e.ln ? L.acc || 0 : (L.acc || 0) + '/' + (L.pas || 0), 'passes certos') + '</div>' +
       (e.rc ? '<p class="hero-s">Você foi expulso e cumpre suspensão.</p>' : e.yc ? '<p class="hero-s">Você levou cartão amarelo.</p>' : '') + (e.inj ? '<p class="hero-s">Saiu machucado: ' + esc(e.inj.toLowerCase()) + '.</p>' : '') : '<p class="hero-s">O técnico não mexeu na sua posição.</p>') +
-    (e.ask ? '<p class="hero-s">' + (e.ask.met ? 'Você fez o que o técnico pediu: ' : 'O técnico queria mais disto: ') + lowFirst(LC_ASK[e.ask.k].n) + '.</p>' : '') + proFx(e.fx || {}) + '<button class="btn primary big js-go" data-act="proGo">' + icon('ff') + '<span class="go-t">Continuar</span></button><button class="btn sec big" data-act="openMatch" data-m="' + e.mid + '">Ver a súmula</button></div></section>' + (e.lances && e.lances.length ? '<div class="card"><div class="card-h"><h3>Seus lances</h3><span class="muted">' + e.ln.ok + ' de ' + e.ln.n + ' certos</span></div>' + lcListHtml(e.lances) + '</div>' : '');
+    (e.pm ? '<p class="hero-s">' + (e.pm > 0 ? 'Promessa cumprida: a torcida comemorou com você.' : 'A promessa ficou no ar, e a torcida cobrou.') + '</p>' : '') + (e.ask ? '<p class="hero-s">' + (e.ask.met ? 'Você fez o que o técnico pediu: ' : 'O técnico queria mais disto: ') + lowFirst(LC_ASK[e.ask.k].n) + '.</p>' : '') + proFx(e.fx || {}) + '<button class="btn primary big js-go" data-act="proGo">' + icon('ff') + '<span class="go-t">Continuar</span></button><button class="btn sec big" data-act="openMatch" data-m="' + e.mid + '">Ver a súmula</button></div></section>' + (e.lances && e.lances.length ? '<div class="card"><div class="card-h"><h3>Seus lances</h3><span class="muted">' + e.ln.ok + ' de ' + e.ln.n + ' certos</span></div>' + lcListHtml(e.lances) + '</div>' : '');
 }
 function proEventHtml(G) {
   const E = G.pro.ev && PRO_EVENTS[G.pro.ev.k], done = UI.proEv && UI.proEv.g === G.created && UI.proEv.d === G.day ? UI.proEv.r : null;
   if (!E) return done ? '<div class="dec ok">' + icon('check') + '<div><p>' + esc(done.t) + '</p>' + proFx(done.fx) + '</div></div>' : '';
-  return '<div class="dec"><div class="dec-q"><div><h3>' + E.q + '</h3><p>' + E.s + '</p></div></div><div class="dec-op wide">' + E.o.map((o, i) => '<button data-act="proEv" data-i="' + i + '"><b>' + o[0] + '</b></button>').join('') + '</div></div>';
+  return '<div class="dec"><div class="dec-q">' + (E.iv ? icon('mic') : '') + '<div><h3>' + esc(evText(E.q, G.pro.ev.x)) + '</h3><p>' + esc(evText(E.s, G.pro.ev.x)) + '</p></div></div><div class="dec-op wide">' + E.o.map((o, i) => '<button data-act="proEv" data-i="' + i + '"><b>' + o[0] + '</b></button>').join('') + '</div></div>';
 }
 ACTS.proEv = el => { const G = UI.G, r = proEventPick(G, +el.dataset.i); if (r) UI.proEv = { g: G.created, d: G.day, r }; autoSave(); render(); };
 function proGauges(G) {
@@ -19337,7 +19600,7 @@ function proCarr(G) {
     '<div class="card"><h3>Este aparelho</h3><div class="pj-act"><button class="btn" data-act="saveNow">' + icon('save') + 'Salvar</button><button class="btn" data-act="nav" data-to="settings">' + icon('gear') + 'Ajustes</button><button class="btn" data-act="quitMenu">' + icon('back') + 'Sair</button></div></div></div></div>';
 }
 function proSettings(G) {
-  return '<div class="page narrow"><div class="pl-back"><button class="btn icon" data-act="proTab" data-k="carr" aria-label="Voltar para Carreira">' + icon('back') + '</button><h1>Ajustes</h1></div><div class="card"><h3>Salvamento</h3><label class="chk"><input type="checkbox" data-change="setChk" data-k="autoSave"' + (G.settings.autoSave ? ' checked' : '') + '> Salvar automaticamente</label></div>' + backupHtml() + '<div class="card"><h3>Sobre</h3><p class="small">Preleção, versão 63c43e6478. Carreira de jogador.</p></div></div>';
+  return '<div class="page narrow"><div class="pl-back"><button class="btn icon" data-act="proTab" data-k="carr" aria-label="Voltar para Carreira">' + icon('back') + '</button><h1>Ajustes</h1></div><div class="card"><h3>Salvamento</h3><label class="chk"><input type="checkbox" data-change="setChk" data-k="autoSave"' + (G.settings.autoSave ? ' checked' : '') + '> Salvar automaticamente</label></div>' + backupHtml() + '<div class="card"><h3>Sobre</h3><p class="small">Preleção, versão 9500eed5b1. Carreira de jogador.</p></div></div>';
 }
 
 // ---------- fichas rápidas (sem botões de mercado) ----------
@@ -19368,6 +19631,7 @@ SCREENS.profim = {
     return '<div class="page pj-p"><section class="hero rv">' + cenaSvg() + '<div class="hero-in"><div class="rv-c">' + crest(c, 44) + '<div><b>' + esc(c.name) + '</b>' + esc(r.league) + ', ' + seasonLabel(r.s) + ', ' + r.pos + 'º de ' + r.n + '</div></div><h1>' + esc(head) + '</h1><p>' + p.age + ' anos, força ' + r.ovr0 + (r.ovr === r.ovr0 ? '' : ' → ' + r.ovr) + '.</p></div></section>' +
       '<div class="card"><h3>Sua temporada</h3><div class="pj-kpi six">' + k(r.ap, 'jogos') + k(r.tit, 'como titular') + (p.pos === 'GOL' ? k(r.cs, 'jogos sem sofrer gol') : k(r.gl, 'gols')) + k(r.as, 'assistências') + k(r.rt ? fmtDec(r.rt.toFixed(2)) : '–', 'nota média') + k(r.mom, 'craque do jogo') + '</div>' + (r.u20.ap ? '<p class="small muted">No sub-20: ' + plural(r.u20.ap, 'jogo') + ' e ' + plural(r.u20.gl, 'gol') + '.</p>' : '') +
         (r.goal ? '<div class="ntc">' + icon(r.goal.done ? 'check' : 'target') + '<span><b>' + r.goal.t + '</b><small>' + (r.goal.done ? 'Combinado cumprido' : 'Ficou em ' + r.goal.now + ' de ' + r.goal.n) + '</small></span></div>' : '') + r.titles.concat(r.awards).map(t => '<div class="ntc">' + icon('trophy') + '<span><b>' + esc(t) + '</b></span></div>').join('') + '</div>' +
+      vdFim(G) +
       (last ? '<h2>Hora de parar</h2><p class="muted">Aos ' + p.age + ' anos, o corpo pede descanso. Você se despede dos gramados como jogador do ' + esc(c.name) + '.</p>' : '<h2>' + (O.end ? 'Seu contrato acabou' : 'E agora?') + '</h2><p class="muted">' + (O.end ? O.renew ? 'O ' + esc(own.name) + ' quer que você fique, e outros times também procuraram você.' : 'O ' + esc(own.name) + ' não vai renovar. Escolha seu próximo clube.' : 'Seu contrato' + (O.loan ? ' com o ' + esc(own.name) : '') + ' vai até o fim de ' + seasonLabel(p.until) + '. ' + (O.loan ? 'O empréstimo acabou.' : 'Você pode ficar como está.') + (O.others.length || O.renew ? ' Estas propostas também estão na mesa.' : '')) + '</p>' +
         '<div class="pj-ofs">' + (!O.end ? '<div class="card pj-of"><div class="pj-club">' + crest(own, 48) + '<div><b>' + esc(own.name) + '</b><small>Contrato atual</small></div></div><div class="kv"><span>Seu lugar no time</span><b>' + proRole(G, own) + '</b><span>Salário</span><b>' + fmtWage(p.wage) + '</b><span>Contrato</span><b>Até ' + seasonLabel(p.until) + '</b></div><button class="btn primary full" data-act="proPick" data-i="-1">' + (O.loan ? 'Voltar ao ' : 'Ficar no ') + esc(own.name) + '</button></div>' : '') + (O.renew ? card(O.renew, 'r') : '') + O.others.map((x, i) => card(x, i)).join('') + '</div>') +
       (last || proCanRetire(G) ? '<button class="btn' + (last ? ' primary big' : '') + ' full" data-act="proStop">Encerrar a carreira</button>' : '') + '</div>';
@@ -19807,5 +20071,81 @@ ACTS.realPick = el => {
 };
 ACTS.realStyle = el => { UI.newr.style = el.dataset.k; renderModal(); };
 ACTS.realGo = el => { const id = +el.dataset.p, f = UI.newr; UI.modal = null; renderModal(); proBegin(G => { if (!startProReal(G, id, { look: f.look, style: f.style })) throw new Error('jogador indisponível'); }); };
+
+// ===== 84-ui-fame.js =====
+// ============================================================
+// Interface: vida e fama da carreira de jogador (aba Vida: Imagem, Marcas e Dinheiro). Motor em 40-fame.js.
+// ============================================================
+const FM_SUBS = [['img', 'Imagem'], ['mar', 'Marcas'], ['din', 'Dinheiro']];
+function proVida(G) {
+  const cur = UI.vdSub || 'img', V = fm(G);
+  return '<div class="pl-subs pj-subs">' + FM_SUBS.map(([k, n]) => '<button class="pl-sub' + (k === cur ? ' on" aria-current="true' : '') + '" data-act="vdSub" data-k="' + k + '">' + n + (k === 'mar' && V.so.length ? '<i class="dot pt"></i>' : '') + '</button>').join('') + '</div>' + { img: vdImg, mar: vdMar, din: vdDin }[cur](G);
+}
+ACTS.vdSub = el => { UI.vdSub = el.dataset.k; render(); };
+const vdKv = (a, b) => '<span>' + a + '</span><b>' + b + '</b>';
+function vdBox(title, r) { openModal(() => '<h2>' + title + '</h2><p>' + esc(r.t) + '</p>' + (r.fx ? proFx(r.fx) : '') + '<div class="row end"><button class="btn primary" data-act="closeModal">Fechar</button></div>', { onClose: render }); }
+
+// ---------- imagem: fama, torcida, elenco, redes e rival ----------
+function vdImg(G) {
+  const V = fm(G), c = proClub(G), wait = fmPostWait(G), q = fmRival(G), g = (v, n, t, d) => '<div class="pj-g"><span>' + n + '</span><b>' + t + '</b><i class="bar" role="img" aria-label="' + Math.round(v) + ' de 100"><i style="width:' + v + '%;background:' + (n === 'Fama' ? 'var(--sky)' : v >= 60 ? 'var(--ok)' : v >= 35 ? 'var(--gold)' : 'var(--red)') + '"></i></i><small>' + d + '</small></div>';
+  const S = V.sn, pm = V.pm ? '<div class="ch mid"><b>Você fez uma promessa</b><p>' + (V.pm.k === 'gol' ? 'Marcar ou dar uma assistência no próximo jogo em que atuar.' : 'Vencer o próximo jogo em que atuar.') + '</p></div>' : '';
+  return '<div class="hj"><div class="col"><div class="card"><div class="card-h"><h3>Como veem você</h3></div><div class="vd-top"><b>' + fmCount(fmFollowers(V.fame)) + '</b><small>seguidores</small></div><div class="pj-gs vd-gs">' +
+      g(V.fame, 'Fama', fmLabel(V.fame), 'Atrai marcas e ajuda na hora de negociar.') + g(V.fan, 'Torcida', fmFanLabel(V.fan), 'Empurra ou cobra você nos jogos em casa.') + g(V.grp, 'Elenco', fmGrpLabel(V.grp), 'Um grupo unido segura sua confiança.') + '</div>' + pm + '</div>' +
+      '<div class="card"><div class="card-h"><h3>Suas redes</h3></div>' + (S.t ? '<div class="ntc">' + icon(S.bad ? 'alert' : 'heart') + '<span><b>' + S.t + '</b><small>' + fmCount(S.lk) + ' curtidas em “' + lowFirst(FM_POSTS[S.k].n) + '”</small></span></div>' : '<p class="small muted">Uma publicação por semana. Cada uma fala com um público.</p>') +
+      '<button class="btn full" data-act="vdPost"' + (wait ? ' disabled' : '') + '>' + (wait ? 'Nova publicação em ' + plural(wait, 'dia') : 'Publicar algo') + '</button></div></div>' +
+    '<div class="col">' + (q ? vdRiv(G, q) : '<div class="card">' + emptyState('Ninguém disputa a posição com você.', 'users') + '</div>') + '</div></div>';
+}
+function vdRiv(G, q) {
+  const p = proMe(G), R = fm(G).rv, w = fmRivWait(G), a = p.st, b = q.st, nt = s => s.rn ? fmtDec((s.rt / s.rn).toFixed(2)) : '–', S = proStatus(G).list, on = S.findIndex(x => x.p.me) < S.findIndex(x => x.p.id === q.id);
+  const row = (t, x, y) => '<tr><td><b>' + x + '</b></td><td>' + t + '</td><td><b>' + y + '</b></td></tr>';
+  return '<div class="card"><div class="card-h"><h3>Seu rival de posição</h3><span class="pj-tag ' + (R.rel >= 70 ? 'ok' : R.rel >= 40 ? '' : R.rel >= 20 ? 'mid' : 'low') + '">' + fmRelLabel(R.rel) + '</span></div><p class="small muted">' + (on ? 'Hoje você está na frente dele na cabeça do técnico.' : 'Hoje ele está na sua frente na cabeça do técnico.') + '</p>' +
+    '<table class="vd-vs"><thead><tr><th>' + esc(p.name) + '</th><th></th><th><a data-act="openPlayer" data-p="' + q.id + '">' + esc(q.name) + '</a></th></tr></thead><tbody>' + row('força', p.ovr, q.ovr) + row('idade', p.age, q.age) + row('jogos', a.ap, b.ap) + (p.pos === 'GOL' ? row('sem sofrer gol', a.cs || 0, b.cs || 0) : row('gols', a.gl, b.gl) + row('assistências', a.as, b.as)) + row('nota média', nt(a), nt(b)) + '</tbody></table>' +
+    (w ? '<p class="small muted">Vocês voltam a se encontrar em ' + plural(w, 'dia') + '.</p>' : '<div class="pj-plan">' + Object.keys(FM_RIV).map(k => { const no = k !== 'provoca' && p.inj > 0; return '<button data-act="vdRiv" data-k="' + k + '"' + (no ? ' disabled' : '') + '><span><b>' + FM_RIV[k].n + '</b><small>' + (no ? 'Você está machucado.' : FM_RIV[k].d + (k === 'duelo' ? ' Sua chance: ' + Math.round(fmDuelChance(G) * 100) + '%.' : '')) + '</small></span></button>'; }).join('') + '</div>') + '</div>';
+}
+ACTS.vdRiv = el => { const G = UI.G, r = fmRivDo(G, el.dataset.k); if (!r) return; autoSave(); render(); vdBox(FM_RIV[el.dataset.k].n, r); };
+ACTS.vdPost = () => openModal(() => '<h2>O que publicar</h2><div class="opt-list">' + Object.keys(FM_POSTS).map(k => { const X = FM_POSTS[k]; return '<button class="opt-card" data-act="vdPostGo" data-k="' + k + '"><b>' + X.n + '</b><small>' + X.d + '</small><small class="pj-key">Risco de repercutir mal: ' + Math.round(X.bad * (fm(UI.G).tm.asses ? 0.5 : 1) * 100) + '%</small></button>'; }).join('') + '</div>');
+ACTS.vdPostGo = el => { const r = fmPost(UI.G, el.dataset.k); if (!r) return closeModal(); autoSave(); render(); vdBox(r.ok ? 'Repercutiu bem' : 'Repercutiu mal', r); };
+
+// ---------- marcas ----------
+function vdMar(G) {
+  const V = fm(G), com = proAg(G).com;
+  return '<p class="muted">As marcas pagam por semana e tomam um pouco do seu tempo: cada contrato pesa no desgaste e na vida pessoal.' + (com ? ' Seu empresário fica com ' + Math.round(com * 100) + '%.' : '') + '</p><div class="pj-ofs">' + Object.keys(FM_SLOTS).map(k => {
+    const S = FM_SLOTS[k], s = V.sp.find(x => x.k === k), O = V.so.filter(x => x.k === k), goal = (g, now) => vdKv('Bônus', fmtMoney(g.b)) + vdKv('Meta', fmGoalText(g)) + (now != null ? vdKv('Até agora', Math.min(now, g.n) + ' de ' + g.n) : '');
+    return '<div class="card pj-of"><div class="card-h"><h3>' + S.n + '</h3>' + (s ? '<span class="pj-tag ok">Assinado</span>' : O.length ? '<span class="pj-tag mid">Na mesa</span>' : '') + '</div><p class="small muted">' + S.d + '</p>' +
+      (s ? '<div class="kv">' + vdKv('Marca', s.n) + vdKv('Paga por ano', fmtMoney(s.yr)) + vdKv('Falta', plural(s.left, 'temporada')) + (s.g ? goal(s.g, s.now) : '') + '</div>'
+        : O.length ? O.map(o => '<div class="vd-of"><b>' + o.n + '</b><div class="kv">' + vdKv('Paga por ano', fmtMoney(o.yr)) + vdKv('Contrato', plural(o.years, 'temporada')) + (o.g ? goal(o.g) : vdKv('Bônus', 'Sem bônus')) + '</div><button class="btn full" data-act="vdSign" data-id="' + o.id + '">Assinar com a ' + o.n + '</button></div>').join('') + '<button class="btn ghost full" data-act="vdNo" data-k="' + k + '">Recusar as duas</button>'
+          : '<p class="small">' + (V.fame < S.min ? 'Chega quando você for mais conhecido: fama ' + Math.floor(V.fame) + ' de ' + S.min + '.' : 'Nenhuma proposta agora. Elas aparecem ao longo da temporada.') + '</p>') + '</div>';
+  }).join('') + '</div>';
+}
+ACTS.vdSign = el => { const o = fmSign(UI.G, el.dataset.id); if (!o) return; autoSave(); render(); toast('Contrato assinado com a ' + esc(o.n) + '.', 'ok'); };
+ACTS.vdNo = el => { fmNo(UI.G, el.dataset.k); autoSave(); render(); };
+
+// ---------- dinheiro ----------
+function vdDin(G) {
+  const V = fm(G), P = G.pro, p = proMe(G), net = 1 - proAg(G).com, spw = sum(V.sp, s => s.yr) * net, tm = sum(Object.keys(V.tm), k => fmTeamCost(G, k)) * 52, inv = fmInvSum(G), h = FM_HOMES[V.home + 1], dif = inv - V.inv0;
+  const buy = (act, k, t, d, c, own) => '<button data-act="' + act + '" data-k="' + k + '"' + (own || P.money < c ? ' disabled' : '') + '><span><b>' + t + '</b><small>' + d + '</small></span><i>' + (own ? 'Feito' : fmtMoney(c)) + '</i></button>';
+  return '<div class="hj"><div class="col"><div class="card"><div class="card-h"><h3>Suas contas</h3></div><div class="vd-top"><b>' + fmtMoney(P.money) + '</b><small>guardados</small></div><div class="kv">' + vdKv('Salário', fmtWage(p.wage * net)) + (spw ? vdKv('Patrocínios', fmtWage(spw)) : '') + (tm ? vdKv('Sua equipe', '−' + fmtWage(tm)) : '') + vdKv('Aplicado', fmtMoney(inv)) + vdKv('Patrimônio total', fmtMoney(fmWorth(G))) + '</div></div>' +
+      '<div class="card"><div class="card-h"><h3>Fazer o dinheiro render</h3></div>' + (inv > 0 ? '<p class="small muted">' + (Math.abs(dif) < 0.0005 ? 'O resultado sai todo mês.' : dif > 0 ? 'Rendeu ' + fmtMoney(dif) + ' até agora.' : 'Está ' + fmtMoney(-dif) + ' abaixo do que você aplicou.') + '</p>' : '<p class="small muted">O resultado sai todo mês. Dá para resgatar quando quiser.</p>') + '<div class="pj-plan">' + Object.keys(FM_INV).map(k => '<button data-act="vdInv" data-k="' + k + '"><span><b>' + FM_INV[k].n + '</b><small>' + FM_INV[k].d + '</small></span><i>' + (V.inv[k] > 0 ? fmtMoney(V.inv[k]) : 'Aplicar') + '</i></button>').join('') + '</div></div></div>' +
+    '<div class="col"><div class="card"><div class="card-h"><h3>Sua equipe</h3></div><p class="small muted">Gente que trabalha para você. O custo acompanha o seu salário.</p><div class="pj-plan">' + Object.keys(FM_TEAM).map(k => { const c = fmTeamCost(G, k), on = !!V.tm[k]; return '<button data-act="vdTeam" data-k="' + k + '"' + (!on && P.money < c * 4 ? ' disabled' : '') + ' aria-pressed="' + on + '">' + (on ? icon('check') : '') + '<span><b>' + FM_TEAM[k].n + '</b><small>' + FM_TEAM[k].d + ' ' + fmtWage(c * 52) + '.</small></span><i>' + (on ? 'Dispensar' : 'Contratar') + '</i></button>'; }).join('') + '</div></div>' +
+      '<div class="card"><div class="card-h"><h3>Casa e família</h3></div><p class="small muted">Você mora em: ' + lowFirst(FM_HOMES[V.home].n) + '. Morar bem cuida da vida pessoal toda semana.</p><div class="pj-plan">' + (h ? buy('vdHome', '', h.n, 'Vida pessoal melhor toda semana.', h.c) : '') + Object.keys(FM_DEEDS).map(k => buy('vdDeed', k, FM_DEEDS[k].n, FM_DEEDS[k].d, FM_DEEDS[k].c, V.done[k])).join('') + '</div></div></div></div>';
+}
+ACTS.vdTeam = el => { const G = UI.G, k = el.dataset.k; if (fmTeam(G, k)) { autoSave(); render(); toast(FM_TEAM[k].n + (fm(G).tm[k] ? ' contratado.' : ' dispensado.'), 'ok'); } };
+ACTS.vdHome = () => { const G = UI.G, h = FM_HOMES[fm(G).home + 1]; if (h) confirmBox('Comprar', h.n + ' por ' + fmtMoney(h.c) + '. Você fica com ' + fmtMoney(G.pro.money - h.c) + ' guardados.', 'Comprar', () => { if (fmHome(G)) { autoSave(); toast('Chaves na mão.', 'ok'); } render(); }); };
+ACTS.vdDeed = el => { const G = UI.G, k = el.dataset.k, D = FM_DEEDS[k]; confirmBox(D.n, 'Custa ' + fmtMoney(D.c) + '. Você fica com ' + fmtMoney(G.pro.money - D.c) + ' guardados.', 'Confirmar', () => { if (fmDeed(G, k)) { autoSave(); toast('Feito. Esse dia fica na memória.', 'ok'); } render(); }); };
+ACTS.vdInv = el => {
+  const k = el.dataset.k;
+  openModal(() => {
+    const G = UI.G, V = fm(G), m = G.pro.money, v = V.inv[k], b = (act, f, t, no) => '<button class="btn" data-act="' + act + '" data-k="' + k + '" data-f="' + f + '"' + (no ? ' disabled' : '') + '>' + t + '</button>';
+    return '<h2>' + FM_INV[k].n + '</h2><p class="muted">' + FM_INV[k].d + (k === 'im' ? ' Vender custa 3% do valor.' : '') + '</p><div class="kv">' + vdKv('Aplicado aqui', fmtMoney(v)) + vdKv('Guardado', fmtMoney(m)) + '</div><h4>Aplicar do que está guardado</h4><div class="vd-b3">' + [0.25, 0.5, 1].map(f => b('vdPut', f, fmtMoney(m * f), m * f < 0.001)).join('') + '</div><h4>Resgatar</h4><div class="vd-b3">' + [0.5, 1].map(f => b('vdGet', f, f === 1 ? 'Tudo' : 'Metade', !(v > 0))).join('') + '</div><div class="row end"><button class="btn primary" data-act="closeModal">Pronto</button></div>';
+  }, { onClose: render });
+};
+ACTS.vdPut = el => { if (fmInvest(UI.G, el.dataset.k, +el.dataset.f)) autoSave(); renderModal(); };
+ACTS.vdGet = el => { if (fmRedeem(UI.G, el.dataset.k, +el.dataset.f)) autoSave(); renderModal(); };
+
+// cartão do fim de temporada: como o ano mexeu com a sua imagem
+function vdFim(G) {
+  const V = fm(G), g = V.sp.filter(s => s.g).map(s => '<div class="ntc">' + icon(s.now >= s.g.n ? 'check' : 'target') + '<span><b>Meta da ' + s.n + ': ' + fmGoalText(s.g) + '</b><small>' + (s.now >= s.g.n ? 'Cumprida, bônus de ' + fmtMoney(s.g.b) : 'Ficou em ' + s.now) + '</small></span></div>').join('');
+  return '<div class="card"><h3>Fora de campo</h3><div class="kv">' + vdKv('Fama', fmLabel(V.fame)) + vdKv('Seguidores', fmCount(fmFollowers(V.fame))) + vdKv('Torcida', fmFanLabel(V.fan)) + vdKv('Elenco', fmGrpLabel(V.grp)) + (V.earn > 0 ? vdKv('Patrocínios no ano', fmtMoney(V.earn)) : '') + '</div>' + g + '</div>';
+}
 
 })();</script></body></html>
