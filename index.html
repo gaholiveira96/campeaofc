@@ -1657,6 +1657,11 @@ h3,.card h3,.card-h h3{font-size:16px;font-weight:700}
 .attr em { font-style: normal; font-weight: 700; font-size: 12px; } .attr.foc span { color: var(--sky); }
 .pj-subs { margin-bottom: 14px !important; } .pj-club { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; } .pj-club > div { min-width: 0; } .pj-club b { display: block; font-size: 16px; } .pj-club small { display: block; font-size: 13px; color: var(--muted); } .pj-club.sm b { font-size: 14px; }
 .pj-act { display: flex; flex-wrap: wrap; gap: 8px; } .pad-h { padding: 16px 16px 0; margin: 0; }
+.pj-of .btn + .btn { margin-top: 8px; }
+.pj-plan button:disabled { opacity: .62; cursor: default; }
+.pj-neg .modal h3 { margin: 18px 0 8px; } .pj-neg .kv em { font-style: normal; font-size: 13px; } .pj-neg .kv em.up { color: var(--ok); } .pj-neg .kv em.dn { color: var(--red); } .pj-neg .modal > .btn.full { margin: 4px 0 10px; } .pj-neg .fchip { min-height: 44px; min-width: 44px; } .pj-neg .modal .pj-club { padding-right: 40px; } .pj-neg .modal .pj-id { padding-right: 40px; }
+#realList > p { margin: 14px 0 10px; } .pj .bottom .nav-btn .dot { transform: translateX(31px); }
+.pj-real { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 8px; } .pj-real button { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px; border: 0; border-radius: 12px; background: var(--panel); color: var(--text); font: inherit; text-align: left; cursor: pointer; } .pj-real button:hover { background: var(--panel2); } .pj-real span:nth-of-type(1) { flex: 1; min-width: 0; } .pj-real b { display: block; font-size: 14px; } .pj-real small { display: block; font-size: 13px; color: var(--muted); } .pj-wiz > .search-in { display: block; max-width: none; margin-bottom: 12px; } .pj-wiz > .search-in input { min-height: 44px; }
 .pj-ofs { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; margin: 14px 0; } .pj-of { margin: 0 !important; display: flex; flex-direction: column; } .pj-of .btn { margin-top: auto; } .pj-of .kv { margin-bottom: 14px; }
 .pj-wiz .card { margin-bottom: 14px; } .pj-look { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 24px; align-items: start; } .pj-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 .pj-sw { display: flex; gap: 8px; flex-wrap: wrap; } .pj-sw button { width: 44px; height: 44px; border: 0; border-radius: 12px; cursor: pointer; } .pj-sw button.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--sky); } .pj-wiz .fchip { min-height: 40px; }
@@ -12054,17 +12059,21 @@ function startProAt(G, clubId, o) {
   p.until = G.season + 2; p.joined = G.season; p.homegrown = clubId;
   G.players[p.id] = p; c.squad.push(p.id); G.nextPid = NEXT_PID;
   assignNumbers(G, c);
-  G.pro = { v: 1, pid: p.id, style: S.k, origin: o.origin, look: o.look || {}, club0: clubId, s0: G.season, trust: O.trust, conf: 55, fad: 10, life: 65, money: 0, chance: 0, att: 'normal', study: 0,
-    plan: ['treino', 'descanso'], fund: proTrainKeys(o.pos).find(k => PRO_TRAIN[k].a.some(a => S.a.includes(a))) || 'fisico', tr: {}, u20: proU20New(), log: [], seasons: [], titles: [], awards: [], clubs: [{ c: clubId, n: c.name, from: G.season, to: null }],
-    ev: null, evCd: {}, ask: 0, goal: null, call: null, a0: Object.assign({}, p.a), ovr0: p.ovr, tid: null, caps: 0, best: { rt: 0 }, end: null, next: null };
+  proInit(G, p, S, { origin: o.origin, look: o.look || {}, trust: O.trust });
+  proNews(G, 'Você assinou seu primeiro contrato profissional com o ' + c.name + ', até o fim de ' + seasonLabel(p.until) + '.', true);
+  return p;
+}
+function proInit(G, p, S, x) {
+  const clubId = p.club, c = G.clubs[clubId];
+  G.pro = { v: 1, pid: p.id, style: S.k, origin: x.origin, look: x.look, real: x.real || null, deb: x.real ? { old: 1 } : null, g1: x.real ? { old: 1 } : null, club0: clubId, s0: G.season, trust: x.trust, conf: 55, fad: 10, life: 65, money: x.money || 0, chance: 0, att: 'normal', study: 0,
+    plan: ['treino', 'descanso'], fund: proTrainKeys(p.pos).find(k => PRO_TRAIN[k].a.some(a => S.a.includes(a))) || 'fisico', tr: {}, u20: proU20New(), log: [], seasons: [], titles: [], awards: [], clubs: [{ c: clubId, n: c.name, from: G.season, to: null }],
+    ev: null, evCd: {}, ask: 0, goal: null, call: null, a0: Object.assign({}, p.a), ovr0: p.ovr, tid: null, caps: 0, best: { rt: 0 }, end: null, next: null, ag: { k: 'familia', w: 'subir', d: -999 }, ofs: [], deal: null, cm: null, base: null, sgn: G.playedDays || 0 };
   G.history.clubs.push({ club: clubId, name: c.name, from: G.season, to: null });
   G.manager.name = p.name;
   startSeason(G, true);
   proWorld(G, () => ensureTech(G));
   G.pro.tid = (proTech(G) || {}).id || null;
   proGoal(G);
-  proNews(G, 'Você assinou seu primeiro contrato profissional com o ' + c.name + ', até o fim de ' + seasonLabel(p.until) + '.', true);
-  return p;
 }
 function proU20New() { return { ap: 0, gl: 0, as: 0, rt: 0 }; }
 
@@ -12193,7 +12202,9 @@ function proDay(G, deadline) {
     if (inTransferWindow(G)) marketTick(G);
   });
   if (out.more) return out;
-  if (weekdayOf(G.season, G.day) === 1) { const s = proWeek(G); if (s) out.stop = s; }
+  const mv = proDealDay(G); // acordo com clube do outro calendário
+  if (mv) out.stop = mv;
+  if (weekdayOf(G.season, G.day) === 1) { const s = proWeek(G), q = proMarketWeek(G); if (s || q) out.stop = mv || q || s; }
   const t = proTech(G);
   if (t && P.tid && t.id !== P.tid) {
     P.tid = t.id; P.trust = round1(clamp(50 + (P.trust - 50) * 0.25, 40, 60)); P.chance = 0;
@@ -12219,7 +12230,7 @@ function proMonth(G) {
 // segunda-feira: aplica o plano da semana, paga o salário e sorteia acontecimentos. Devolve o motivo para parar, se houver
 function proWeek(G) {
   const P = G.pro, p = proMe(G), hurt = p.inj > 0;
-  P.money = round2((P.money + p.wage / 52) * 1e4) / 1e4;
+  P.money = round2((P.money + p.wage / 52 * (1 - proAg(G).com)) * 1e4) / 1e4;
   proAdd(G, { fad: -8, life: -3 });
   for (const k of P.plan) {
     if (k === 'treino') {
@@ -12266,9 +12277,10 @@ function proNatCups(G) {
 function proGoal(G) {
   const S = proStatus(G), p = proMe(G);
   const g = S.k === 'tit' ? (p.pos === 'ATA' || p.pos === 'PON' || p.pos === 'MEI' ? { k: 'ga', n: p.pos === 'ATA' ? 14 : 11 } : { k: 'ap', n: 28 }) : S.k === 'res' ? { k: 'ap', n: 14 } : p.age <= 20 ? { k: 'ap', n: 4 } : { k: 'ap', n: 8 };
+  g.n = Math.max(2, Math.round(g.n * clamp(1 - G.day / 340, 0.15, 1))); // chegou no meio da temporada: a conta é do que falta
   G.pro.goal = Object.assign(g, { s: G.season, done: false });
 }
-function proGoalNow(G) { const g = G.pro.goal, p = proMe(G); return !g ? 0 : g.k === 'ga' ? p.st.gl + p.st.as : p.st.ap; }
+function proGoalNow(G) { const g = G.pro.goal; const s = proSt(G); return !g ? 0 : g.k === 'ga' ? s.gl + s.as : s.ap; }
 function proGoalText(g) { return g.k === 'ga' ? 'Participar de ' + g.n + ' gols' : 'Entrar em campo em ' + g.n + ' jogos'; }
 function proGoalCheck(G) {
   const g = G.pro.goal;
@@ -12341,40 +12353,22 @@ function proEventPick(G, i) {
 // ---------- fim de temporada ----------
 function proReview(G) {
   calSync(G);
-  const P = G.pro, p = proMe(G), c = proClub(G), lid = c.league, table = leagueTable(G, lid), pos = table.findIndex(r => r.c === c.id) + 1, st = p.st;
+  const P = G.pro, p = proMe(G), c = proClub(G), lid = c.league, table = leagueTable(G, lid), pos = table.findIndex(r => r.c === c.id) + 1, st = proSt(G), won0 = P.won0 || [];
   const titles = [];
   if (table[0].c === c.id) titles.push(G.leagues[lid].short);
-  for (const id in G.comps) if (G.comps[id].winner === c.id) titles.push(G.comps[id].name);
+  for (const id in G.comps) if (G.comps[id].winner === c.id && !won0.includes(id)) titles.push(G.comps[id].name);
   const A = computeAwards(G, lid), awards = [];
   for (const [k, n] of [['mvp', 'Melhor jogador'], ['topScorer', 'Artilheiro'], ['assists', 'Maior garçom'], ['young', 'Revelação'], ['gk', 'Melhor goleiro']]) if (A[k] && A[k].p === p.id) awards.push(n + ' da ' + G.leagues[lid].short);
   if ((A.best11 || A.team || []).some && (A.best11 || []).some(x => x && (x.p === p.id || x === p.id))) awards.push('Seleção da ' + G.leagues[lid].short);
   return { s: G.season, c: c.id, club: c.name, league: G.leagues[lid].short, pos, n: table.length, age: p.age, ap: st.ap, tit: P.log.filter(e => e.st === 'tit').length, gl: st.gl, as: st.as, rt: st.rn ? round2(st.rt / st.rn) : 0, mom: st.mom, min: st.min, cs: st.cs,
-    u20: Object.assign({}, P.u20), titles: st.ap ? titles : [], ctitles: titles, awards, ovr0: P.ovr0, ovr: p.ovr, goal: P.goal ? { t: proGoalText(P.goal), done: P.goal.done, now: proGoalNow(G), n: P.goal.n } : null, wage: p.wage };
+    u20: Object.assign({}, P.u20), titles: st.ap ? titles : [], ctitles: titles, awards, ovr0: P.ovr0, ovr: p.ovr, goal: P.goal ? { t: proGoalText(P.goal), done: P.goal.done, now: proGoalNow(G), n: P.goal.n } : null, wage: p.wage, emp: p.loan ? 1 : 0 };
 }
 function proRole(G, c) {
   const p = proMe(G), at = squadOf(G, c.id).filter(q => q.pos === p.pos && !q.me).map(q => q.ovr).sort((a, b) => b - a), n = p.pos === 'GOL' ? 1 : 2, r = at.filter(v => v > p.ovr).length;
   return r < n ? 'Titular' : r < n + 2 ? 'Disputa por vaga' : 'Aposta para o futuro';
 }
-// renovação e outros clubes. Só entra quem joga no mesmo calendário; a Europa fica para a etapa das propostas
-function proOffers(G) {
-  const P = G.pro, p = proMe(G), c = proClub(G), t = teamOvr(G, c.id), end = p.until <= G.season, form = p.st.rn >= 8 ? p.st.rt / p.st.rn : 6.4, econ = clubEcon(c);
-  const rnd = v => Math.max(0.006, round2(v * 1000) / 1000);
-  const keep = P.trust >= 22 && (p.ovr >= t - 9 || p.age <= 20 && p.pot >= t - 2);
-  const renew = keep ? { c: c.id, wage: rnd(Math.max(p.wage * 1.05, calcWage(p.ovr, econ) * (0.75 + P.trust * 0.005))), years: p.age <= 28 ? 3 : p.age <= 32 ? 2 : 1, role: proRole(G, c), renew: 1 } : null;
-  const up = form >= 7.1 ? 7 : form >= 6.7 ? 4 : 1;
-  let L = Object.values(G.clubs).filter(x => x.id !== c.id && x.league && G.leagues[x.league] && !clubOff(G, x)).map(x => ({ x, t: teamOvr(G, x.id) }));
-  let fit = L.filter(o => o.t >= p.ovr - 5 && o.t <= p.ovr + up);
-  if (fit.length < 4) fit = L.sort((a, b) => Math.abs(a.t - p.ovr) - Math.abs(b.t - p.ovr)).slice(0, 8);
-  const others = [];
-  for (let i = 0; i < 3 && fit.length; i++) {
-    const o = weighted(fit, f => (f.x.country === c.country ? 6 : 1) * (0.5 + f.x.fame / 60));
-    fit = fit.filter(f => f !== o);
-    others.push({ c: o.x.id, wage: rnd(Math.max(calcWage(p.ovr, clubEcon(o.x)) * randRange(0.9, 1.2) * (p.age <= 20 ? 0.8 : 1), 0.006)), years: p.age <= 28 ? randInt(2, 4) : randInt(1, 2), role: proRole(G, o.x), fee: end ? 0 : round2(Math.max(0.03, p.value * randRange(0.9, 1.2))) });
-  }
-  return { end, renew: end ? renew : null, others, ask: !end };
-}
 function proCanRetire(G) { return proMe(G).age >= 32; }
-// pick: { c, wage, years, fee, renew } ou null (segue o contrato atual)
+// pick: oferta de proOffers (39-agent) ou null (segue o contrato atual; emprestado volta ao dono)
 function proRollover(G, review, pick) {
   calSync(G);
   const P = G.pro, p = proMe(G), S = G.season, from = p.club, uc0 = G.clubs[from].league;
@@ -12421,8 +12415,11 @@ function proRollover(G, review, pick) {
     startSeason(G, false, yearLen);
     for (const r of pre) { r.s = G.season; r.d = 0; r.pre = true; G.transfers.push(r); G.transferCount++; }
     techSeason(G);
-    if (pick && !pick.renew) transferPlayer(G, p.id, pick.c, pick.fee || 0, { wage: pick.wage, until: G.season + pick.years - 1 });
+    if (pick && !pick.renew && !pick.off) transferPlayer(G, p.id, pick.c, pick.fee || 0, { wage: pick.wage, until: G.season + pick.years - 1 });
   });
+  if (pick && !pick.off) proSignPay(G, pick);
+  if (p.until < G.season) p.until = G.season; // acordo com clube de fora: o contrato estica até a janela do meio do ano
+  if (pick && pick.off) { P.deal = pick; proNews(G, 'Você assinou com o ' + G.clubs[pick.c].name + ' e se apresenta em ' + proGoWhen(G) + '.', true); }
   if (pick && pick.renew) { p.wage = pick.wage; p.until = G.season + pick.years - 1; proNews(G, 'Contrato renovado com o ' + proClub(G).name + ' até o fim de ' + seasonLabel(p.until) + '.', true); }
   const c = proClub(G), moved = c.id !== from;
   if (moved) {
@@ -12431,12 +12428,16 @@ function proRollover(G, review, pick) {
     const h = G.history.clubs[G.history.clubs.length - 1]; if (h) h.to = S;
     G.history.clubs.push({ club: c.id, name: c.name, from: G.season, to: null });
     p.num = 0; assignNumbers(G, c);
-    proNews(G, 'Você é jogador do ' + c.name + '. Contrato até o fim de ' + seasonLabel(p.until) + '.', true);
-  } else for (const mv of moves) if (mv.club === c.id) proNews(G, (mv.up ? 'Acesso confirmado: o ' : 'Rebaixamento: o ') + c.name + ' disputa a ' + G.leagues[mv.to].short + ' em ' + seasonLabel(G.season) + '.', true);
+    P.mv = pick && !pick.renew && !pick.off ? G.playedDays : -999; // quem volta de empréstimo já pode conversar com o mercado
+    proNews(G, (pick && !pick.renew && !pick.off ? 'Você é jogador do ' : 'O empréstimo acabou e você está de volta ao ') + c.name + '. Contrato até o fim de ' + seasonLabel(p.until) + '.', true);
+  } else if (pick && pick.stay) proNews(G, 'O ' + c.name + ' comprou você em definitivo. Contrato até o fim de ' + seasonLabel(p.until) + '.', true);
+  if (!moved) for (const mv of moves) if (mv.club === c.id) proNews(G, (mv.up ? 'Acesso confirmado: o ' : 'Rebaixamento: o ') + c.name + ' disputa a ' + G.leagues[mv.to].short + ' em ' + seasonLabel(G.season) + '.', true);
   const t = proTech(G);
   P.trust = round1(moved || !t || t.id !== P.tid ? clamp(52 + (p.ovr - teamOvr(G, c.id)) * 0.8, 38, 66) : clamp(50 + (P.trust - 50) * 0.75, 25, 85));
   P.tid = t ? t.id : null;
   Object.assign(P, { fad: 8, conf: round1(50 + (P.conf - 50) * 0.5), chance: 0, ask: 0, study: 0, call: null, ev: null, log: [], u20: proU20New(), tr: {}, tip: null, over: false, a0: Object.assign({}, p.a), ovr0: p.ovr });
+  Object.assign(P, { base: null, won0: null, ofs: [], lastPlayed: null });
+  if (!moved && !p.loan) P.clubs[P.clubs.length - 1].emp = 0;
   p.cond = 100;
   proGoal(G);
   G.lastResult = null;
@@ -12452,10 +12453,11 @@ function proRetire(G, review) {
   P.over = false;
 }
 function proTotals(G) {
-  const P = G.pro, p = proMe(G), T = { ap: 0, gl: 0, as: 0, rt: 0, n: 0 };
+  const P = G.pro, T = { ap: 0, gl: 0, as: 0, rt: 0, n: 0 };
   const add = (ap, gl, as, rt) => { T.ap += ap; T.gl += gl; T.as += as; T.rt += rt * ap; };
   for (const s of P.seasons) add(s.ap, s.gl, s.as, s.rt);
-  if (!P.end) add(p.st.ap, p.st.gl, p.st.as, p.st.rn ? p.st.rt / p.st.rn : 0);
+  const st = proSt(G);
+  if (!P.end) add(st.ap, st.gl, st.as, st.rn ? st.rt / st.rn : 0);
   T.rt = T.ap ? round2(T.rt / T.ap) : 0;
   return T;
 }
@@ -12927,6 +12929,360 @@ function lcStay(S, a, min) {
   if (a.pid !== q.pid) return false;
   if (!q.stay) q.stay = rand() < clamp(0.5 - (S.G.pro.trust - 50) * 0.005, 0.2, 0.75) ? randInt(60, 80) : 99;
   return min < q.stay;
+}
+
+// ===== 39-agent.js =====
+// ============================================================
+// Carreira de jogador: empresário, propostas, negociação, empréstimo e troca de calendário
+//   P.ag   = { k, w, d }      quem cuida da carreira, o que ele procura e o dia da última troca
+//   P.ofs  = [oferta]         propostas na mesa durante a temporada
+//   P.deal = oferta           acordo assinado com clube do outro calendário; a mudança sai quando a janela do meio do ano abre
+//   P.cm   = { v, m }         multa do contrato (valor e tipo)
+//   P.base = números do jogador ao chegar ao clube atual no meio da temporada
+// oferta = { id, c, k: 'def'|'emp'|'ren', wage, w0, years, y0, luv, l0, cm, role, fee, need, cl: 'ok'|'multa'|'nao', off, pat, room, exp, done }
+// ============================================================
+const PRO_AGENTS = {
+  familia: { n: 'Sua família', d: 'Cuida de você de graça e com carinho. Conhece pouca gente no futebol.', com: 0, neg: -6, alc: 0.6, min: 0, life: 1, t: 'Vida pessoal melhor' },
+  conselheiro: { n: 'Conselheiro de carreira', d: 'Pensa no longo prazo e dá tranquilidade para você jogar.', com: 0.05, neg: 3, alc: 1, min: 0, life: 0.6, conf: 0.6, t: 'Confiança e vida pessoal melhores' },
+  negociador: { n: 'Negociador duro', d: 'Arranca salário e luvas. Os clubes perdem a paciência mais rápido.', com: 0.1, neg: 15, alc: 1, min: 58, t: 'Mais chance em cada pedido, uma tentativa a menos' },
+  rede: { n: 'Agente internacional', d: 'Tem contato em clubes do mundo inteiro.', com: 0.08, neg: 4, alc: 1.5, min: 62, far: 3, t: 'Mais propostas, muitas de fora do país' },
+};
+const PRO_WANT = {
+  subir: { n: 'Um clube maior', d: 'Times mais fortes que o seu.' },
+  jogar: { n: 'Jogar sempre', d: 'Lugares onde você chega como titular.' },
+  dinheiro: { n: 'O melhor salário', d: 'Quem paga mais, onde for.' },
+  fora: { n: 'Jogar fora do país', d: 'Clubes de outros países.' },
+  quieto: { n: 'Ficar onde estou', d: 'Ele recusa as sondagens por você.' },
+};
+const PRO_CLAUSE = { a: { n: 'Multa alta', m: 3.5 }, n: { n: 'Multa normal', m: 2.2 }, b: { n: 'Multa baixa', m: 1.3 } };
+
+// deixa pronta a carreira que começou antes desta etapa
+function proAg(G) {
+  const P = G.pro;
+  if (!P.ag) P.ag = { k: 'familia', w: 'subir', d: -999 };
+  if (!P.ofs) P.ofs = [];
+  return PRO_AGENTS[P.ag.k] || PRO_AGENTS.familia;
+}
+function proAgWait(G) { proAg(G); return Math.max(0, G.pro.ag.d + 180 - G.playedDays); }
+function proAgSet(G, k) {
+  if (!PRO_AGENTS[k] || proAgWait(G) || proMe(G).ovr < PRO_AGENTS[k].min || G.pro.ag.k === k) return false;
+  G.pro.ag.k = k; G.pro.ag.d = G.playedDays;
+  proNews(G, PRO_AGENTS[k].n + (k === 'familia' ? ' volta a cuidar' : ' passa a cuidar') + ' da sua carreira.');
+  return true;
+}
+
+// ---------- números da passagem atual ----------
+const PRO_ZERO = { ap: 0, gl: 0, as: 0, min: 0, rt: 0, rn: 0, mom: 0, cs: 0 };
+// o que você fez desde que chegou ao clube nesta temporada
+function proSt(G) { const s = proMe(G).st, b = G.pro.base || PRO_ZERO, o = {}; for (const k in PRO_ZERO) o[k] = Math.max(0, (s[k] || 0) - b[k]); return o; }
+function proForm(G) {
+  const s = proSt(G), l = G.pro.seasons[G.pro.seasons.length - 1];
+  return s.rn >= 8 ? s.rt / s.rn : l && l.ap >= 8 && l.rt ? l.rt : 6.4;
+}
+// saiu no meio da temporada: a passagem vira uma linha da carreira
+function proPart(G) {
+  const P = G.pro, r = proReview(G), st = proMe(G).st;
+  r.part = 1; r.lb = seasonLabel(G.season); r.titles = r.titles.filter(n => n !== r.league); r.awards = [];
+  if (r.ap || r.u20.ap) P.seasons.push(r);
+  for (const n of r.titles) P.titles.push({ s: G.season, n, c: r.club, lb: r.lb });
+  P.base = {}; for (const k in PRO_ZERO) P.base[k] = st[k] || 0;
+}
+
+// ---------- quem procura você ----------
+// clubes pagam também pelo que um garoto ainda pode virar
+function proLevel(p) { return p.ovr + (p.age <= 23 ? Math.min(5, (p.pot - p.ovr) * 0.25) : 0); }
+function proMarketWage(G, c, tr) { const p = proMe(G); return Math.max(0.006, calcWage(p.ovr, clubEcon(c)) * (p.age <= 20 ? 0.8 : 1) * (0.75 + (tr == null ? 50 : tr) * 0.005)); }
+function proOwner(G) { const p = proMe(G); return p.loan ? G.clubs[p.loan.from] || proClub(G) : proClub(G); }
+function proSuitors(G, not) {
+  const P = G.pro, A = proAg(G), p = proMe(G), c = proOwner(G), me = proLevel(p), f = proForm(G), up = f >= 7.1 ? 7 : f >= 6.7 ? 4 : 1, w = P.ag.w, myT = teamOvr(G, c.id);
+  const all = Object.values(G.clubs).filter(x => x.id !== c.id && x.id !== p.club && !not.includes(x.id) && x.league && G.leagues[x.league]).map(x => ({ x, t: teamOvr(G, x.id), off: clubOff(G, x) }));
+  let L = all.filter(o => o.t >= p.ovr - 5 && o.t <= me + up);
+  if (L.length < 4) L = all.sort((a, b) => Math.abs(a.t - p.ovr) - Math.abs(b.t - p.ovr)).slice(0, 8);
+  for (const o of L) {
+    const same = o.x.country === c.country, r = proRole(G, o.x);
+    const pay = calcWage(p.ovr, clubEcon(o.x)) * (p.age <= 20 ? 0.8 : 1) / Math.max(0.006, p.wage);
+    let v = (0.5 + o.x.fame / 60) * (same ? (w === 'fora' ? 0.4 : 6) : 1) * (o.off ? 0.35 : 1);
+    if (!same) v *= (A.far || 1) * (P.lang ? 1.5 : 1) * (w === 'fora' ? 3 : 1);
+    if (w === 'jogar') v *= r === 'Titular' ? 4 : r === 'Disputa por vaga' ? 1 : 0.2;
+    else if (w === 'subir') v *= o.t < myT - 3 ? 0.15 : 1 + Math.max(0, o.t - myT) * 0.5;
+    else if (w === 'dinheiro') v *= clamp(calcWage(p.ovr, clubEcon(o.x)) / Math.max(0.006, p.wage), 0.1, 4) ** 2;
+    // cortar o salário pela metade só interessa a quem quer jogar
+    if (pay < 0.6 && w !== 'jogar') v *= 0.15;
+    o.w = v; o.pay = pay;
+  }
+  return L;
+}
+// quanto o clube aceita pagar por você, e se o seu clube aceita vender
+function proFee(G, c) {
+  const P = G.pro, p = proMe(G), need = round2(askingPrice(G, p) * (P.trust < 30 ? 0.8 : 1)), cash = Math.max(0, c.balance) * 0.8, cm = P.cm && P.cm.v;
+  if (cm && cm <= need * 1.3 && cm <= cash) return { fee: cm, need, cl: 'multa' };
+  const fee = round2(Math.max(0.03, Math.min(cash, need * randRange(0.85, 1.25))));
+  return { fee, need, cl: fee >= need * 0.97 ? 'ok' : 'nao' };
+}
+function proOffer(G, c, k, end) {
+  const P = G.pro, p = proMe(G), A = proAg(G), rnd = v => Math.max(0.006, round2(v * 1000) / 1000), y = k === 'emp' ? 1 : p.age <= 28 ? randInt(2, 4) : p.age <= 32 ? randInt(1, 3) : 1;
+  const free = end && p.until <= G.season, off = clubOff(G, c), o = { id: G.nextNewsId++, c: c.id, k, role: proRole(G, c), years: y, y0: y, cm: 'n', off, pat: P.ag.k === 'negociador' ? 2 : 3, room: round2(randRange(-0.05, 0.12)), exp: G.playedDays + 14, d: G.day, cl: 'ok', fee: 0, need: 0 };
+  if (k === 'emp') return Object.assign(o, { wage: p.wage, w0: p.wage, luv: 0, l0: 0 });
+  o.w0 = o.wage = rnd(Math.max(calcWage(p.ovr, clubEcon(c)) * randRange(0.9, 1.2) * (p.age <= 20 ? 0.8 : 1), 0.006));
+  if (!free) { const F = proFee(G, c); o.fee = F.fee; o.need = F.need; o.cl = end && F.cl === 'nao' ? 'ok' : F.cl; }
+  o.l0 = o.luv = rnd(o.wage * y * randRange(0.03, 0.08) * (free ? 2.5 : 1));
+  return o;
+}
+function proScout(G, n, end) {
+  const out = [], not = (G.pro.ofs || []).map(o => o.c);
+  let L = proSuitors(G, not);
+  // com contrato em vigor, só aparece quem tem dinheiro para comprar você e pagar um salário razoável
+  if (!end || proMe(G).until > G.season) { const need = askingPrice(G, proMe(G)); L = L.filter(o => (end || o.x.squad.length < 32) && o.x.balance * 0.8 > need * 0.6 && o.pay > 0.35); }
+  while (out.length < n && L.length) { const o = weighted(L, x => x.w); L = L.filter(x => x !== o); out.push(proOffer(G, o.x, 'def', end)); }
+  return out;
+}
+function proLoanScout(G, n) {
+  const p = proMe(G), own = proOwner(G), not = G.pro.ofs.map(o => o.c);
+  let L = Object.values(G.clubs).filter(x => x.id !== own.id && !not.includes(x.id) && x.league && G.leagues[x.league] && !clubOff(G, x) && x.squad.length < 32 && x.fame <= own.fame + 3).map(x => ({ x, t: teamOvr(G, x.id) })).filter(o => o.t <= p.ovr + 6 && o.t >= p.ovr - 7);
+  for (const o of L) { const r = proRole(G, o.x); o.w = (r === 'Titular' ? 6 : r === 'Disputa por vaga' ? 2 : 0.1) * (o.x.country === own.country ? 12 : 1) * (0.5 + o.x.fame / 60); }
+  const out = [];
+  while (out.length < n && L.length) { const o = weighted(L, x => x.w); L = L.filter(x => x !== o); out.push(proOffer(G, o.x, 'emp')); }
+  return out;
+}
+function proRenewOffer(G) {
+  const P = G.pro, p = proMe(G), c = proOwner(G), tr = p.loan ? 55 : P.trust, y = p.age <= 28 ? 3 : p.age <= 32 ? 2 : 1, o = proOffer(G, c, 'emp');
+  const w = Math.max(p.wage * 1.05, proMarketWage(G, c, tr));
+  return Object.assign(o, { k: 'ren', renew: 1, off: false, years: y, y0: y, wage: round2(w * 1000) / 1000, w0: round2(w * 1000) / 1000, luv: round2(w * y * 40) / 1000, l0: round2(w * y * 40) / 1000, exp: G.playedDays + 21 });
+}
+
+// até quando vai o contrato oferecido
+function proUntil(G, o, end) {
+  const s = G.season + (end ? 1 : 0), k = calKind(G.season);
+  if (o.k === 'emp') return { v: s, lb: seasonLabel(s) };
+  if (o.off) { const v = s + (k === 's' ? 0 : 1) + o.years - 1, x = k === 's' ? 'n' : 's'; return { v, lb: seasonLabel(v, x) }; }
+  let v = s + o.years - (end || G.day <= CAL.summerWindowEnd ? 1 : 0);
+  if (o.k === 'ren' && !end) v = Math.max(proMe(G).until, s + o.years);
+  return { v, lb: seasonLabel(v) };
+}
+function proGoWhen(G) { return calKind(G.season) === 's' ? 'julho' : 'janeiro'; }
+
+// ---------- a semana do mercado ----------
+function proMarketOpen(G) { return inTransferWindow(G) && !G.pro.deal && !proMe(G).loan; }
+function proMarketWeek(G) {
+  const A = proAg(G), P = G.pro, p = proMe(G);
+  proAdd(G, { life: A.life || 0, conf: A.conf || 0 });
+  const open = inTransferWindow(G), gone = P.ofs.filter(o => o.exp <= G.playedDays || (o.k !== 'ren' && !open) || !G.clubs[o.c]);
+  if (gone.length) { P.ofs = P.ofs.filter(o => !gone.includes(o)); if (gone.some(o => o.k === 'ren')) P.rnW = G.playedDays + 60; for (const o of gone) if (G.clubs[o.c]) proNews(G, 'A proposta do ' + G.clubs[o.c].name + ' perdeu a validade.'); }
+  if (P.deal || p.age >= PRO_LAST_AGE) return null;
+  const fresh = [], f = proForm(G), S = proStatus(G);
+  // o próprio clube puxa a conversa quando o contrato está no fim
+  if (!p.loan && !P.ofs.some(o => o.k === 'ren') && p.until - G.season <= 1 && G.day > 50 && G.playedDays - (P.sgn || -999) > 150 && G.playedDays >= (P.rnW || 0) && P.trust >= 48 && (p.ovr >= teamOvr(G, p.club) - 8 || p.age <= 20) && chance(0.07)) fresh.push(proRenewOffer(G));
+  if (!p.loan && open && P.ofs.length < 3 && p.inj < 60 && G.playedDays - (P.mv || -999) > 120) {
+    const base = 0.14 * A.alc * (f >= 7.1 ? 1.7 : f >= 6.7 ? 1.15 : 0.7) * (S.k === 'tit' ? 1 : S.k === 'res' ? 0.8 : 0.5) * (p.age >= 34 ? 0.5 : 1);
+    if (P.ag.w !== 'quieto' && chance(base)) fresh.push(...proScout(G, 1));
+    // sem espaço no time, clubes menores pedem você emprestado
+    if (S.k !== 'tit' && p.age <= 24 && p.until > G.season && P.ag.w !== 'quieto' && chance(S.k === 'fora' ? 0.2 : 0.08)) fresh.push(...proLoanScout(G, 1));
+  }
+  if (!fresh.length) return null;
+  P.ofs.push(...fresh);
+  for (const o of fresh) proNews(G, proOfferNews(G, o), true);
+  return fresh.length > 1 ? 'Chegaram propostas por você' : fresh[0].k === 'ren' ? 'O clube quer renovar com você' : 'Chegou uma proposta por você';
+}
+function proOfferNews(G, o) {
+  const n = G.clubs[o.c].name;
+  return o.k === 'ren' ? 'O ' + n + ' quer renovar seu contrato.' : o.k === 'emp' ? 'O ' + n + ' quer você por empréstimo até o fim da temporada.' : 'O ' + n + ' fez uma proposta por você' + (o.fee ? ': ' + fmtMoney(o.fee) + '.' : '.');
+}
+function proOfferById(G, id) { return (G.pro.ofs || []).find(o => o.id === +id) || null; }
+function proRefuse(G, id) { const o = proOfferById(G, id); if (!o) return; G.pro.ofs = G.pro.ofs.filter(x => x !== o); if (o.k === 'ren') { G.pro.rnW = G.playedDays + 60; proAdd(G, { trust: -2 }); } else proAdd(G, { trust: 1 }); }
+
+// ---------- negociação ----------
+// pedido = { wage (multiplica o salário oferecido), years, luv (multiplica as luvas), cm }
+function proAskChance(G, o, q) {
+  const A = proAg(G), others = (G.pro.ofs || []).filter(x => x !== o && x.k === 'def').length;
+  const press = (q.wage <= o.wage / o.w0 + 0.001 ? 0 : q.wage - 1) + Math.max(0, q.luv - 1) * 0.1 + Math.abs(q.years - o.y0) * 0.05 + (q.cm === 'b' ? 0.08 : q.cm === 'a' ? -0.04 : 0);
+  if (press <= 0) return 0.97;
+  const lev = A.neg / 100 + o.room + (o.role === 'Titular' ? 0.06 : o.role === 'Disputa por vaga' ? 0 : -0.04) + Math.min(0.1, others * 0.05) + (proForm(G) >= 7.1 ? 0.06 : 0);
+  return clamp(0.98 - press * 3 + lev * 1.3, 0.03, 0.97);
+}
+function proAskClean(o, q) { return { wage: clamp(+q.wage || 1, 1, 2), luv: clamp(+q.luv || 1, 1, 3), years: clamp(Math.round(+q.years || o.y0), 1, 5), cm: PRO_CLAUSE[q.cm] ? q.cm : 'n' }; }
+// devolve { r: 'sim'|'meio'|'nao'|'fim', t }
+function proAsk(G, o, q0) {
+  if (o.done || o.k === 'emp') return null;
+  const q = proAskClean(o, q0), n = G.clubs[o.c].name, r3 = v => round2(v * 1000) / 1000;
+  if (rand() < proAskChance(G, o, q)) {
+    Object.assign(o, { wage: Math.max(o.wage, r3(o.w0 * q.wage)), luv: Math.max(o.luv, r3(o.l0 * q.luv)), years: q.years, cm: q.cm, done: 1 });
+    return { r: 'sim', t: 'O ' + n + ' aceitou os seus termos.' };
+  }
+  o.pat--;
+  if (o.pat <= 0) {
+    if (o.k === 'ren') G.pro.rnW = G.playedDays + 60;
+    G.pro.ofs = (G.pro.ofs || []).filter(x => x !== o); o.dead = 1;
+    return { r: 'fim', t: 'O ' + n + ' perdeu a paciência e retirou a proposta.' };
+  }
+  const half = r3(o.w0 * (1 + (q.wage - 1) / 2));
+  if (half > o.wage && chance(0.5)) { o.wage = half; return { r: 'meio', t: 'O ' + n + ' não chega lá, mas sobe o salário para ' + fmtWage(half) + '.' }; }
+  return { r: 'nao', t: 'O ' + n + ' recusou. ' + (o.pat === 1 ? 'Mais um pedido desses e a proposta sai da mesa.' : 'Ainda dá para tentar outro pedido.') };
+}
+// seu clube não aceitou o valor: pedir para sair mexe com o técnico
+function proForceChance(G, o) { const P = G.pro, p = proMe(G); return clamp(0.2 + (o.fee / Math.max(0.03, o.need) - 0.8) * 1.2 + (50 - P.trust) * 0.008 + proAg(G).neg / 200 + (p.until - G.season <= 1 ? 0.12 : 0), 0.05, 0.85); }
+function proForce(G, o) {
+  const c = proClub(G).name;
+  if (o.cl !== 'nao') return null;
+  if (rand() < proForceChance(G, o)) { o.cl = 'ok'; proAdd(G, { trust: -6 }); return { ok: 1, t: 'O ' + c + ' cedeu e aceitou ' + fmtMoney(o.fee) + '. A decisão agora é sua.' }; }
+  proAdd(G, { trust: -12, conf: -3 });
+  G.pro.ofs = G.pro.ofs.filter(x => x !== o); o.dead = 1;
+  return { ok: 0, t: 'O ' + c + ' disse não e encerrou a conversa. O técnico soube do pedido.' };
+}
+
+// ---------- pedidos seus ----------
+function proRenewWait(G) {
+  const P = G.pro, p = proMe(G);
+  if (p.loan) return 'Você está emprestado: a conversa fica para a volta.';
+  if (P.deal) return 'Você já assinou com o ' + G.clubs[P.deal.c].name + '.';
+  if ((P.ofs || []).some(o => o.k === 'ren')) return 'A proposta de renovação já está na mesa.';
+  const a = 150 - (G.playedDays - (P.sgn == null ? -999 : P.sgn)), b = (P.rnW || 0) - G.playedDays, d = Math.max(a, b);
+  return d > 0 ? (a >= b ? 'Seu contrato é recente' : 'O clube pediu um tempo') + '. Nova conversa em ' + plural(d, 'dia') + '.' : null;
+}
+function proRenewChance(G) { const P = G.pro, p = proMe(G), m = proMarketWage(G, proClub(G), P.trust); return clamp(0.4 + (P.trust - 45) * 0.012 + (proForm(G) - 6.5) * 0.3 + (m / p.wage - 1) * 0.35 + proAg(G).neg / 150 + (p.until <= G.season ? 0.15 : 0), 0.05, 0.95); }
+function proAskRenew(G) {
+  if (proRenewWait(G)) return null;
+  const P = G.pro, c = proClub(G).name;
+  if (rand() < proRenewChance(G)) { const o = proRenewOffer(G); P.ofs.push(o); return { ok: 1, id: o.id, t: 'O ' + c + ' topou conversar e fez uma proposta.' }; }
+  P.rnW = G.playedDays + 90; proAdd(G, { trust: -3, conf: -2 });
+  return { ok: 0, t: 'O ' + c + ' acha cedo para mexer no seu contrato. Jogue mais e volte daqui a três meses.' };
+}
+function proMoveWait(G, loan) {
+  const P = G.pro, p = proMe(G);
+  if (p.loan) return 'Você está emprestado até o fim da temporada.';
+  if (P.deal) return 'Você já assinou com o ' + G.clubs[P.deal.c].name + '.';
+  if (!inTransferWindow(G)) return 'A janela está fechada.';
+  if (loan && p.until <= G.season) return 'Seu contrato acaba nesta temporada: renove antes de pedir empréstimo.';
+  if (G.playedDays - (P.mv == null ? -999 : P.mv) <= 120) return 'Você acabou de chegar ao clube.';
+  const d = (P[loan ? 'lnW' : 'mvW'] || 0) - G.playedDays;
+  return d > 0 ? 'Novo pedido em ' + plural(d, 'dia') + '.' : null;
+}
+function proAskLoan(G) {
+  if (proMoveWait(G, 1)) return null;
+  const P = G.pro, S = proStatus(G), n = proTechName(G);
+  P.lnW = G.playedDays + 30;
+  if (S.k === 'tit' || (S.k === 'res' && P.trust >= 62)) { proAdd(G, { trust: -2 }); return { ok: 0, t: n + ' conta com você e não libera o empréstimo.' }; }
+  const L = proLoanScout(G, randInt(2, 3));
+  proAdd(G, { trust: -1.5 });
+  if (!L.length) return { ok: 0, t: 'Nenhum clube tem espaço para você agora.' };
+  P.ofs.push(...L);
+  return { ok: 1, t: 'O clube liberou. ' + (L.length > 1 ? L.length + ' clubes querem' : 'Um clube quer') + ' você por empréstimo.' };
+}
+function proAskMove(G) {
+  if (proMoveWait(G)) return null;
+  const P = G.pro, A = proAg(G);
+  P.mvW = G.playedDays + 45;
+  proAdd(G, { trust: -4 });
+  const n = chance(clamp(0.55 * A.alc + (proForm(G) - 6.6) * 0.3, 0.15, 0.92)) ? (chance(0.35 * A.alc) ? 2 : 1) : 0, L = n ? proScout(G, n) : [];
+  P.ofs.push(...L);
+  return L.length ? { ok: 1, t: (P.ag.k === 'familia' ? 'Sua família bateu' : 'Seu empresário bateu') + ' em algumas portas: ' + L.map(o => G.clubs[o.c].name).join(' e ') + (L.length > 1 ? ' fizeram propostas.' : ' fez uma proposta.') } : { ok: 0, t: 'Ninguém fez proposta desta vez. O técnico soube que você está procurando clube.' };
+}
+
+// ---------- assinar ----------
+function proSignPay(G, o) {
+  const P = G.pro, C = PRO_CLAUSE[o.cm] || PRO_CLAUSE.n;
+  P.money = round2((P.money + (o.luv || 0) * (1 - proAg(G).com)) * 1e4) / 1e4;
+  P.cm = { m: o.cm || 'n', v: round2(Math.max(0.05, proMe(G).value * C.m)) };
+  P.sgn = G.playedDays;
+}
+// assina uma proposta feita durante a temporada. Devolve { ok, t, moved }
+function proSign(G, id) {
+  const P = G.pro, p = proMe(G), o = proOfferById(G, id);
+  if (!o) return { ok: 0, t: 'Essa proposta não está mais na mesa.' };
+  if (o.cl === 'nao') return { ok: 0, t: 'O ' + proClub(G).name + ' ainda não aceitou vender você.' };
+  if (o.k !== 'ren' && !inTransferWindow(G)) return { ok: 0, t: 'A janela está fechada.' };
+  if (o.k === 'ren') {
+    const u = proUntil(G, o); p.wage = o.wage; p.until = u.v; proSignPay(G, o); proAdd(G, { trust: 3, conf: 3 });
+    P.ofs = P.ofs.filter(x => x !== o);
+    proNews(G, 'Você renovou com o ' + proClub(G).name + ' até o fim de ' + u.lb + '.', true);
+    return { ok: 1, t: 'Contrato renovado até o fim de ' + u.lb + '.' };
+  }
+  P.ofs = [];
+  if (o.off && G.day < CAL.winterStart) {
+    P.deal = o; proAdd(G, { trust: -4 });
+    proNews(G, 'Você assinou com o ' + G.clubs[o.c].name + ' e se apresenta em ' + proGoWhen(G) + '.', true);
+    return { ok: 1, t: 'Acordo assinado. Você joga pelo ' + proClub(G).name + ' até ' + proGoWhen(G) + ' e depois se apresenta ao ' + G.clubs[o.c].name + '.' };
+  }
+  proMove(G, o);
+  return { ok: 1, moved: 1, t: 'Bem-vindo ao ' + proClub(G).name + '.' };
+}
+// a mudança de clube no meio da temporada, com troca de calendário quando for o caso
+function proMove(G, o) {
+  calSync(G);
+  const P = G.pro, p = proMe(G), from = p.club, c = G.clubs[o.c], off = clubOff(G, c), u = proUntil(G, Object.assign({}, o, { off })), old = p.st;
+  proPart(G);
+  const S = G.season;
+  proWorld(G, () => {
+    if (o.k === 'emp') { p.loan = { from, until: G.season, share: 1 }; transferPlayerLoan(G, p, o.c, 0); }
+    else transferPlayer(G, p.id, o.c, o.fee || 0, { wage: o.wage });
+    ensureSquadDepth(G, G.clubs[from]);
+    if (off) proClock(G, countryCal(c.country));
+  });
+  if (o.k !== 'emp') { p.until = u.v; proSignPay(G, o); }
+  if (p.st !== old) P.base = null; // o outro calendário abre uma temporada nova
+  P.deal = null;
+  proArrive(G, S, o.k === 'emp');
+  p.num = 0; assignNumbers(G, c);
+  proNews(G, o.k === 'emp' ? 'Você foi emprestado ao ' + c.name + ' até o fim da temporada.' : 'Você é jogador do ' + c.name + '. Contrato até o fim de ' + u.lb + '.', true);
+}
+// recomeço em outro clube: técnico novo, disputa nova
+function proArrive(G, s, emp) {
+  const P = G.pro, p = proMe(G), c = proClub(G), h = G.history.clubs[G.history.clubs.length - 1], last = P.clubs[P.clubs.length - 1], t = proTech(G);
+  last.to = s; if (h) h.to = s;
+  P.clubs.push({ c: c.id, n: c.name, from: G.season, to: null, emp: emp ? 1 : 0 });
+  G.history.clubs.push({ club: c.id, name: c.name, from: G.season, to: null });
+  P.trust = round1(clamp(52 + (p.ovr - teamOvr(G, c.id)) * 0.8, 38, 66)); P.tid = t ? t.id : null;
+  Object.assign(P, { chance: 0, ask: 0, study: 0, call: null, tip: null, log: [], lastPlayed: null, u20: proU20New(), ofs: [], mv: G.playedDays, won0: Object.keys(G.comps).filter(id => G.comps[id].winner === c.id) });
+  proAdd(G, { conf: 4, life: -6 });
+  proGoal(G);
+}
+// o relógio passa para o calendário do clube novo sem perder dias: só muda o nome da data
+function proClock(G, k) {
+  const S = G.season, n = calShift(G), P = G.pro;
+  if (!G.cal || G.cal === k || G.day < n) return;
+  switchClock(G, k);
+  G.expDecided = null;
+  if (k === 'n') { // os dias desta temporada passam a ser contados a partir de julho
+    for (const x of G.news) if (x.s === S) x.d -= n;
+    for (const x of [P.deb, P.g1, P.best]) if (x && x.s === S && x.d != null) x.d -= n;
+  }
+}
+function proDealDay(G) {
+  const P = G.pro, d = P.deal;
+  if (!d || G.day < CAL.winterStart) return null;
+  if (!G.clubs[d.c] || !G.clubs[d.c].league) { P.deal = null; return null; }
+  proMove(G, d);
+  return 'Você se apresentou ao ' + proClub(G).name;
+}
+
+// ---------- fim de temporada ----------
+// { end, own, loan, renew, others }: renovação, compra pelo clube do empréstimo e quem mais procurou você
+function proOffers(G) {
+  const A = proAg(G), P = G.pro, p = proMe(G), own = proOwner(G), t = teamOvr(G, own.id), end = p.until <= G.season, tr = p.loan ? 55 : P.trust;
+  if (P.deal) return { end: false, own: own.id, loan: !!p.loan, renew: null, others: [], deal: P.deal };
+  P.ofs = [];
+  let renew = tr >= 22 && (p.ovr >= t - 9 || p.age <= 20 && p.pot >= t - 2) ? proRenewOffer(G) : null;
+  if (renew && !end && !(tr >= 50 && p.until - G.season <= 2 && (proMarketWage(G, own, tr) > p.wage * 1.04 || p.until - G.season <= 1))) renew = null;
+  const others = [], quiet = P.ag.w === 'quieto' && !end, n = quiet ? 0 : end ? 3 : A.alc < 1 ? 2 : A.alc > 1.2 ? 4 : 3;
+  if (p.loan && !quiet && !clubOff(G, G.clubs[p.club]) && proForm(G) >= 6.6 && proSt(G).ap >= 12 && G.clubs[p.club].balance > 0.1 && chance(0.6)) others.push(Object.assign(proOffer(G, G.clubs[p.club], 'def', true), { stay: 1 }));
+  others.push(...proScout(G, n, true));
+  return { end, own: own.id, loan: !!p.loan, renew, others };
+}
+
+// ---------- assumir um jogador que já existe ----------
+function proRealOk(p) { return !!p.club && !p.retired && !p.loan && p.age <= 37; }
+function proStyleGuess(p) { return maxBy(PRO_STYLES[p.pos], s => avg(s.a, k => p.a[k])).k; }
+function startProReal(G, pid, o) {
+  const p = G.players[pid], c = p && G.clubs[p.club];
+  if (!p || !c || !proRealOk(p)) return null;
+  G.mode = 'pro'; G.userClub = c.id;
+  p.me = 1; p.height = p.height || clamp({ GOL: 190, ZAG: 187, LAT: 177, VOL: 181, MEI: 177, PON: 175, ATA: 184 }[p.pos] + (p.id % 7 - 3) * 2, 160, 205);
+  unlist(p); p.pre = null; p.exp = null; p.unhappy = 0; p.wantsOut = false;
+  if (p.until < G.season) p.until = G.season;
+  const style = o && o.style || proStyleGuess(p), S = PRO_STYLES[p.pos].find(s => s.k === style) || PRO_STYLES[p.pos][0];
+  proInit(G, p, S, { origin: 'real', look: o && o.look || {}, trust: Math.round(clamp(55 + (p.ovr - teamOvr(G, c.id)) * 1.3, 38, 80)), money: round2(p.wage * 0.4 * clamp((p.age - 17) / 6, 0, 2)), real: { age: p.age, ovr: p.ovr } });
+  G.pro.sgn = -999;
+  proNews(G, 'Começa a sua história como ' + p.name + ', no ' + c.name + '. Contrato até o fim de ' + seasonLabel(p.until) + '.', true);
+  return p;
 }
 
 // ===== 50-ui-core.js =====
@@ -13742,7 +14098,7 @@ ACTS.importSave = el => {
 };
 
 // ---------- nova carreira ----------
-ACTS.newCareer = el => openModal(() => '<h2>Quem você vai ser?</h2><div class="opt-list"><button class="opt-card" data-act="newCoach" data-s="' + el.dataset.s + '"><b>Treinador</b><small>Monte o elenco, defina a tática e responda pelo clube.</small></button><button class="opt-card" data-act="newPro" data-s="' + el.dataset.s + '"><b>Jogador</b><small>Crie um atleta, ganhe a vaga no time e construa sua carreira.</small></button></div>');
+ACTS.newCareer = el => openModal(() => '<h2>Quem você vai ser?</h2><div class="opt-list"><button class="opt-card" data-act="newCoach" data-s="' + el.dataset.s + '"><b>Treinador</b><small>Monte o elenco, defina a tática e responda pelo clube.</small></button><button class="opt-card" data-act="newPro" data-s="' + el.dataset.s + '"><b>Jogador criado por você</b><small>Comece do zero, ganhe a vaga no time e construa sua carreira.</small></button><button class="opt-card" data-act="newReal" data-s="' + el.dataset.s + '"><b>Jogador que já existe</b><small>Assuma a carreira de um atleta de hoje, no clube dele.</small></button></div>');
 ACTS.newCoach = el => {
   UI.newc = { slot: +el.dataset.s, name: '', nat: 'BRA', difficulty: 'normal', league: 'br-a', country: 'Brasil', sort: 'ovr' };
   go('newcareer');
@@ -15524,7 +15880,7 @@ SCREENS.settings = {
       '<label class="chk"><input type="checkbox" data-change="setChk" data-k="autoSave"' + (st.autoSave ? ' checked' : '') + '> Salvar automaticamente</label>' +
       '<label class="chk"><input type="checkbox" data-change="setChk" data-k="quickAll"' + (st.quickAll ? ' checked' : '') + '> Simular meus jogos sem assistir (modo rápido)</label></div>' +
       stopHtml() + backupHtml() +
-      '<div class="card"><h3>Sobre</h3><p class="small">Preleção, versão 303c746ff4. Traz 27 ligas e ' + Object.keys(G.clubs).length + ' clubes. Funciona offline: instale pelo menu do navegador (“Instalar app” / “Adicionar à tela inicial”).</p></div></div>';
+      '<div class="card"><h3>Sobre</h3><p class="small">Preleção, versão 63c43e6478. Traz 27 ligas e ' + Object.keys(G.clubs).length + ' clubes. Funciona offline: instale pelo menu do navegador (“Instalar app” / “Adicionar à tela inicial”).</p></div></div>';
   },
 };
 ACTS.setSpeed = el => { UI.G.settings.matchSpeed = +el.dataset.v; render(); };
@@ -18729,7 +19085,7 @@ ACTS.skCamp = () => { if (!startCamp(UI.G)) return; autoSave(); toast('Campanha 
 // Interface: carreira de jogador (criação, Hoje, Jogador, Temporada, Carreira e fim de temporada)
 //   Motor em 37-pro.js. Telas: pro (abas em UI.tab.pro), profim (balanço e propostas), prosum (carreira encerrada).
 // ============================================================
-const PRO_TABS = [{ k: 'hoje', n: 'Hoje', i: 'sun' }, { k: 'eu', n: 'Jogador', i: 'shirt' }, { k: 'temp', n: 'Temporada', i: 'trophy' }, { k: 'carr', n: 'Carreira', i: 'star' }];
+const PRO_TABS = [{ k: 'hoje', n: 'Hoje', i: 'sun' }, { k: 'eu', n: 'Jogador', i: 'shirt' }, { k: 'temp', n: 'Temporada', i: 'trophy' }, { k: 'merc', n: 'Contrato', i: 'swap' }, { k: 'carr', n: 'Carreira', i: 'star' }];
 const PRO_SCREENS = ['pro', 'profim', 'prosum', 'settings', 'menu', 'boot', 'match'];
 TAB_DEF.pro = 'hoje';
 function isPro() { return !!(UI.G && UI.G.mode === 'pro'); }
@@ -18759,7 +19115,7 @@ function proFace(L, colors, size) {
 // ---------- casca ----------
 function proShell(body) {
   const G = UI.G, p = proMe(G), c = G.clubs[G.userClub], cur = UI.screen === 'pro' ? UI.tab.pro || 'hoje' : UI.screen === 'settings' ? 'carr' : '';
-  const nav = kb => PRO_TABS.map((t, i) => '<button class="nav-btn' + (cur === t.k ? ' on" aria-current="page' : '') + '" data-act="proTab" data-k="' + t.k + '">' + icon(t.i) + '<span>' + t.n + '</span>' + (t.k === 'hoje' && G.pro.ev ? '<i class="dot">1</i>' : '') + (kb ? '<span class="kb">' + (i + 1) + '</span>' : '') + '</button>').join('');
+  const nav = kb => PRO_TABS.map((t, i) => '<button class="nav-btn' + (cur === t.k ? ' on" aria-current="page' : '') + '" data-act="proTab" data-k="' + t.k + '">' + icon(t.i) + '<span>' + t.n + '</span>' + (t.k === 'hoje' && G.pro.ev ? '<i class="dot">1</i>' : t.k === 'merc' && ofList(G).length ? '<i class="dot">' + ofList(G).length + '</i>' : '') + (kb ? '<span class="kb">' + (i + 1) + '</span>' : '') + '</button>').join('');
   return '<div class="shell pj"><header class="top at-home"><div class="top-club" data-act="proTab" data-k="hoje" title="Hoje">' + crest(c, 36) + '<div><b>' + esc(p.name) + '</b><small class="hide-m">' + esc(c.name) + ', ' + seasonLabel(G.season) + '</small><small class="top-day js-day">' + fmtDate(G.season, G.day) + '</small></div></div>' +
     '<div class="top-date"><b class="js-day">' + fmtDate(G.season, G.day) + '</b><small>' + esc(G.leagues[c.league].short) + '</small></div><div class="top-money"><small>Guardado</small><b>' + fmtMoney(G.pro.money) + '</b></div>' +
     '<button class="top-me" data-act="proTab" data-k="eu" aria-label="Seu jogador">' + proFace(G.pro.look, c.colors, 40) + '</button></header>' +
@@ -18770,7 +19126,7 @@ ACTS.proTab = el => go('pro', { tab: el.dataset.k });
 SCREENS.pro = {
   render: () => {
     const G = UI.G, t = UI.tab.pro || 'hoje';
-    return '<div class="page home pj-p"><h1 class="' + (t === 'hoje' ? 'sr' : 'pj-h1') + '">' + PRO_TABS.find(x => x.k === t).n + '</h1>' + ({ hoje: proHoje, eu: proEu, temp: proTemp, carr: proCarr }[t] || proHoje)(G) + '</div>';
+    return '<div class="page home pj-p"><h1 class="' + (t === 'hoje' ? 'sr' : 'pj-h1') + '">' + PRO_TABS.find(x => x.k === t).n + '</h1>' + ({ hoje: proHoje, eu: proEu, temp: proTemp, merc: proMerc, carr: proCarr }[t] || proHoje)(G) + '</div>';
   },
 };
 
@@ -18779,7 +19135,7 @@ const PRO_ST = { tit: ['Titular', 'ok', 'check'], res: ['No banco', 'mid', 'sub'
 function proTag(k, t) { const s = PRO_ST[k] || PRO_ST.fora; return '<span class="pj-tag ' + s[1] + '">' + icon(s[2]) + (t || s[0]) + '</span>'; }
 function proHoje(G) {
   const P = G.pro;
-  return '<div class="hj"><div class="col">' + (UI.proRes ? proResHtml(G, UI.proRes) : proHero(G)) + proEventHtml(G) + proPlanHtml(G) + '</div><div class="col">' + proGauges(G) + proVagaHtml(G) + proGoalHtml(G) + proLogHtml(G, 5) + proNewsHtml(G) + '</div></div>';
+  return '<div class="hj"><div class="col">' + (UI.proRes ? proResHtml(G, UI.proRes) : proHero(G)) + proEventHtml(G) + proOfToday(G) + proPlanHtml(G) + '</div><div class="col">' + proGauges(G) + proVagaHtml(G) + proGoalHtml(G) + proLogHtml(G, 5) + proNewsHtml(G) + '</div></div>';
 }
 function proHero(G) {
   const p = proMe(G), nm = nextMatchOf(G, p.club), C = proCall(G), today = !!C, play = C && (C.st === 'tit' || C.st === 'res');
@@ -18936,7 +19292,7 @@ function proEu(G) {
 
 // ---------- Temporada ----------
 function proTemp(G) {
-  const cur = UI.proSub || 'tab', c = G.clubs[G.userClub], lid = UI.proLg && G.leagues[UI.proLg] ? UI.proLg : c.league, p = proMe(G), st = p.st;
+  const cur = UI.proSub || 'tab', c = G.clubs[G.userClub], lid = UI.proLg && G.leagues[UI.proLg] ? UI.proLg : c.league, st = proSt(G);
   const subs = [['tab', 'Classificação'], ['jogos', 'Seus jogos'], ['cal', 'Calendário'], ['art', 'Artilharia'], ['copas', 'Copas']];
   let body = '';
   const sel = '<div class="row gap wrap mb"><select data-change="proLg" aria-label="Liga">' + Object.values(G.leagues).sort((a, b) => a.country.localeCompare(b.country) || a.div - b.div).map(l => '<option value="' + l.id + '"' + (l.id === lid ? ' selected' : '') + '>' + esc(l.country + ', ' + l.short) + '</option>').join('') + '</select></div>';
@@ -18964,24 +19320,24 @@ function proTotHtml(G) {
 function proSeasonsHtml(G) {
   const L = G.pro.seasons.slice().reverse();
   if (!L.length) return '';
-  return '<div class="card flush"><h3 class="pad-h">Temporada a temporada</h3><table class="tbl"><thead><tr><th class="l">Ano</th><th class="l">Clube</th><th>J</th><th>G</th><th>A</th><th>Nota</th><th>Força</th></tr></thead><tbody>' + L.map(s => '<tr><td class="l">' + seasonLabel(s.s) + '</td><td class="l">' + esc(s.club) + '</td><td>' + s.ap + '</td><td>' + s.gl + '</td><td>' + s.as + '</td><td>' + (s.rt ? fmtDec(s.rt.toFixed(1)) : '–') + '</td><td><b>' + s.ovr + '</b></td></tr>').join('') + '</tbody></table></div>';
+  return '<div class="card flush"><h3 class="pad-h">Temporada a temporada</h3><table class="tbl"><thead><tr><th class="l">Ano</th><th class="l">Clube</th><th>J</th><th>G</th><th>A</th><th>Nota</th><th>Força</th></tr></thead><tbody>' + L.map(s => '<tr><td class="l">' + (s.lb || seasonLabel(s.s)) + '</td><td class="l">' + esc(s.club) + (s.emp ? ' <small class="muted">empréstimo</small>' : '') + '</td><td>' + s.ap + '</td><td>' + s.gl + '</td><td>' + s.as + '</td><td>' + (s.rt ? fmtDec(s.rt.toFixed(1)) : '–') + '</td><td><b>' + s.ovr + '</b></td></tr>').join('') + '</tbody></table></div>';
 }
 function proMarksHtml(G) {
   const P = G.pro, m = [];
-  if (P.deb) m.push(['Estreia', 'Contra o ' + P.deb.opp + ', ' + fmtDate(P.deb.s, P.deb.d) + ' de ' + seasonLabel(P.deb.s)]);
-  if (P.g1) m.push(['Primeiro gol', 'Contra o ' + P.g1.opp + ', ' + fmtDate(P.g1.s, P.g1.d) + ' de ' + seasonLabel(P.g1.s)]);
+  if (P.deb && P.deb.opp) m.push(['Estreia', 'Contra o ' + P.deb.opp + ', ' + fmtDate(P.deb.s, P.deb.d) + ' de ' + seasonLabel(P.deb.s)]);
+  if (P.g1 && P.g1.opp) m.push(['Primeiro gol', 'Contra o ' + P.g1.opp + ', ' + fmtDate(P.g1.s, P.g1.d) + ' de ' + seasonLabel(P.g1.s)]);
   if (P.best.rt) m.push(['Maior atuação', 'Nota ' + fmtDec(P.best.rt.toFixed(1)) + ' contra o ' + P.best.opp + ', em ' + seasonLabel(P.best.s)]);
-  const T = P.titles.map(t => [t.n, t.c + ', ' + seasonLabel(t.s)]).concat(P.awards.map(t => [t.n, seasonLabel(t.s)])).reverse(), row = (ico, x) => '<div class="ntc">' + icon(ico) + '<span><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></span></div>';
+  const T = P.titles.map(t => [t.n, t.c + ', ' + (t.lb || seasonLabel(t.s))]).concat(P.awards.map(t => [t.n, seasonLabel(t.s)])).reverse(), row = (ico, x) => '<div class="ntc">' + icon(ico) + '<span><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></span></div>';
   return (T.length ? '<div class="card"><h3>Títulos e prêmios</h3>' + T.map(x => row('trophy', x)).join('') + '</div>' : '') + (m.length ? '<div class="card"><h3>Marcos</h3>' + m.map(x => row('star', x)).join('') + '</div>' : '');
 }
 function proCarr(G) {
-  const p = proMe(G), P = G.pro, c = G.clubs[p.club], O = PRO_ORIGINS[P.origin];
-  return '<div class="hj"><div class="col">' + proTotHtml(G) + '<div class="card"><div class="card-h"><h3>Contrato</h3></div><div class="pj-club">' + crest(c, 44) + '<div><b>' + esc(c.name) + '</b><small>' + esc(G.leagues[c.league].name) + '</small></div></div><div class="kv"><span>Salário</span><b>' + fmtWage(p.wage) + '</b><span>Vai até</span><b>Fim de ' + seasonLabel(p.until) + '</b><span>Guardado</span><b>' + fmtMoney(P.money) + '</b></div><p class="small muted">No fim da temporada você recebe as propostas e decide se fica ou troca de clube.</p></div>' + proSeasonsHtml(G) + '</div>' +
-    '<div class="col">' + (proMarksHtml(G) || '<div class="card">' + emptyState('Sua estreia, seus gols e seus títulos aparecem aqui.', 'star') + '</div>') + '<div class="card"><h3>Caminho</h3><p class="small muted">' + O.n + '. ' + O.d + '</p>' + P.clubs.slice().reverse().map(x => '<div class="pj-club sm">' + crest(G.clubs[x.c], 28) + '<div><b>' + esc(x.n) + '</b><small>' + (x.to == null ? 'Desde ' + seasonLabel(x.from) : x.from === x.to ? seasonLabel(x.from) : seasonLabel(x.from) + ' a ' + seasonLabel(x.to)) + '</small></div></div>').join('') + '</div>' +
+  const P = G.pro, O = PRO_ORIGINS[P.origin] || { n: 'Você assumiu esta carreira', d: P.real ? 'Aos ' + P.real.age + ' anos, com força ' + P.real.ovr + '.' : '' };
+  return '<div class="hj"><div class="col">' + proTotHtml(G) + (proSeasonsHtml(G) || '') + '</div>' +
+    '<div class="col">' + (proMarksHtml(G) || '<div class="card">' + emptyState('Sua estreia, seus gols e seus títulos aparecem aqui.', 'star') + '</div>') + '<div class="card"><h3>Caminho</h3><p class="small muted">' + O.n + '. ' + O.d + '</p>' + P.clubs.slice().reverse().map(x => '<div class="pj-club sm">' + crest(G.clubs[x.c], 28) + '<div><b>' + esc(x.n) + (x.emp ? ', emprestado' : '') + '</b><small>' + (x.to == null ? 'Desde ' + seasonLabel(x.from) : x.from === x.to ? seasonLabel(x.from) : seasonLabel(x.from) + ' a ' + seasonLabel(x.to)) + '</small></div></div>').join('') + '</div>' +
     '<div class="card"><h3>Este aparelho</h3><div class="pj-act"><button class="btn" data-act="saveNow">' + icon('save') + 'Salvar</button><button class="btn" data-act="nav" data-to="settings">' + icon('gear') + 'Ajustes</button><button class="btn" data-act="quitMenu">' + icon('back') + 'Sair</button></div></div></div></div>';
 }
 function proSettings(G) {
-  return '<div class="page narrow"><div class="pl-back"><button class="btn icon" data-act="proTab" data-k="carr" aria-label="Voltar para Carreira">' + icon('back') + '</button><h1>Ajustes</h1></div><div class="card"><h3>Salvamento</h3><label class="chk"><input type="checkbox" data-change="setChk" data-k="autoSave"' + (G.settings.autoSave ? ' checked' : '') + '> Salvar automaticamente</label></div>' + backupHtml() + '<div class="card"><h3>Sobre</h3><p class="small">Preleção, versão 303c746ff4. Carreira de jogador, etapa 1.</p></div></div>';
+  return '<div class="page narrow"><div class="pl-back"><button class="btn icon" data-act="proTab" data-k="carr" aria-label="Voltar para Carreira">' + icon('back') + '</button><h1>Ajustes</h1></div><div class="card"><h3>Salvamento</h3><label class="chk"><input type="checkbox" data-change="setChk" data-k="autoSave"' + (G.settings.autoSave ? ' checked' : '') + '> Salvar automaticamente</label></div>' + backupHtml() + '<div class="card"><h3>Sobre</h3><p class="small">Preleção, versão 63c43e6478. Carreira de jogador.</p></div></div>';
 }
 
 // ---------- fichas rápidas (sem botões de mercado) ----------
@@ -19001,24 +19357,25 @@ function proClubPeek(cid) {
 // ---------- fim de temporada ----------
 function proFimState(G) {
   const P = G.pro;
-  if (!P.off || P.off.s !== G.season) P.off = { s: G.season, r: proReview(G), o: proOffers(G) };
+  if (!P.off || P.off.s !== G.season || !P.off.o.own) P.off = { s: G.season, r: proReview(G), o: proOffers(G) };
   return P.off;
 }
 SCREENS.profim = {
   render: () => {
     const G = UI.G, p = proMe(G), F = proFimState(G), r = F.r, O = F.o, c = G.clubs[r.c], k = (v, t) => '<div><b>' + v + '</b><small>' + t + '</small></div>', last = p.age >= PRO_LAST_AGE;
     const head = r.titles.length ? 'Campeão! ' + r.titles.join(' e ') : r.awards.length ? r.awards[0] : r.ap >= 25 ? 'Uma temporada de titular' : r.ap >= 8 ? 'Você entrou no time' : r.ap ? 'Os primeiros passos' : 'Um ano de espera';
-    const card = (x, i) => { const C = G.clubs[x.c]; return '<div class="card pj-of"><div class="pj-club">' + crest(C, 48) + '<div><b>' + esc(C.name) + '</b><small>' + esc(G.leagues[C.league].short) + ', força ' + teamOvr(G, C.id) + '</small></div></div><div class="kv"><span>Seu lugar no time</span><b>' + x.role + '</b><span>Salário</span><b>' + fmtWage(x.wage) + '</b><span>Contrato</span><b>' + plural(x.years, 'temporada') + '</b>' + (x.fee ? '<span>Taxa ao ' + esc(c.name) + '</span><b>' + fmtMoney(x.fee) + '</b>' : '') + '</div><button class="btn full' + (x.renew ? ' primary' : '') + '" data-act="proPick" data-i="' + i + '">' + (x.renew ? 'Renovar' : 'Assinar com o ' + esc(C.name)) + '</button></div>'; };
+    const card = (x, i) => { const C = G.clubs[x.c]; return '<div class="card pj-of"><div class="pj-club">' + crest(C, 48) + '<div><b>' + esc(C.name) + '</b><small>' + esc(G.leagues[C.league].short) + ', força ' + teamOvr(G, C.id) + '</small></div></div><div class="kv"><span>Seu lugar no time</span><b>' + x.role + '</b><span>Salário</span><b>' + fmtWage(x.wage) + '</b><span>Luvas</span><b>' + fmtMoney(x.luv) + '</b><span>Vai até</span><b>Fim de ' + proUntil(G, x, true).lb + '</b>' + (x.off ? '<span>Apresentação</span><b>' + proGoWhen(G).replace(/^./, z => z.toUpperCase()) + '</b>' : '') + '</div><button class="btn full" data-act="pofOpen" data-id="' + x.id + '">Negociar</button><button class="btn full' + (x.renew && O.end ? ' primary' : '') + '" data-act="proPick" data-i="' + i + '">' + (x.renew ? (O.end ? 'Renovar' : 'Renovar com aumento') : 'Assinar com o ' + esc(C.name)) + '</button></div>'; }, own = G.clubs[O.own];
     return '<div class="page pj-p"><section class="hero rv">' + cenaSvg() + '<div class="hero-in"><div class="rv-c">' + crest(c, 44) + '<div><b>' + esc(c.name) + '</b>' + esc(r.league) + ', ' + seasonLabel(r.s) + ', ' + r.pos + 'º de ' + r.n + '</div></div><h1>' + esc(head) + '</h1><p>' + p.age + ' anos, força ' + r.ovr0 + (r.ovr === r.ovr0 ? '' : ' → ' + r.ovr) + '.</p></div></section>' +
       '<div class="card"><h3>Sua temporada</h3><div class="pj-kpi six">' + k(r.ap, 'jogos') + k(r.tit, 'como titular') + (p.pos === 'GOL' ? k(r.cs, 'jogos sem sofrer gol') : k(r.gl, 'gols')) + k(r.as, 'assistências') + k(r.rt ? fmtDec(r.rt.toFixed(2)) : '–', 'nota média') + k(r.mom, 'craque do jogo') + '</div>' + (r.u20.ap ? '<p class="small muted">No sub-20: ' + plural(r.u20.ap, 'jogo') + ' e ' + plural(r.u20.gl, 'gol') + '.</p>' : '') +
         (r.goal ? '<div class="ntc">' + icon(r.goal.done ? 'check' : 'target') + '<span><b>' + r.goal.t + '</b><small>' + (r.goal.done ? 'Combinado cumprido' : 'Ficou em ' + r.goal.now + ' de ' + r.goal.n) + '</small></span></div>' : '') + r.titles.concat(r.awards).map(t => '<div class="ntc">' + icon('trophy') + '<span><b>' + esc(t) + '</b></span></div>').join('') + '</div>' +
-      (last ? '<h2>Hora de parar</h2><p class="muted">Aos ' + p.age + ' anos, o corpo pede descanso. Você se despede dos gramados como jogador do ' + esc(c.name) + '.</p>' : '<h2>' + (O.end ? 'Seu contrato acabou' : 'E agora?') + '</h2><p class="muted">' + (O.end ? O.renew ? 'O clube quer que você fique, e outros times também procuraram você.' : 'O ' + esc(c.name) + ' não vai renovar. Escolha seu próximo clube.' : 'Seu contrato vai até o fim de ' + seasonLabel(p.until) + '. Você pode ficar ou aceitar uma destas propostas.') + '</p>' +
-        '<div class="pj-ofs">' + (!O.end ? '<div class="card pj-of"><div class="pj-club">' + crest(c, 48) + '<div><b>' + esc(c.name) + '</b><small>Contrato atual</small></div></div><div class="kv"><span>Seu lugar no time</span><b>' + proRole(G, c) + '</b><span>Salário</span><b>' + fmtWage(p.wage) + '</b><span>Contrato</span><b>Até ' + seasonLabel(p.until) + '</b></div><button class="btn primary full" data-act="proPick" data-i="-1">Ficar no ' + esc(c.name) + '</button></div>' : O.renew ? card(O.renew, 'r') : '') + O.others.map((x, i) => card(x, i)).join('') + '</div>') +
+      (last ? '<h2>Hora de parar</h2><p class="muted">Aos ' + p.age + ' anos, o corpo pede descanso. Você se despede dos gramados como jogador do ' + esc(c.name) + '.</p>' : '<h2>' + (O.end ? 'Seu contrato acabou' : 'E agora?') + '</h2><p class="muted">' + (O.end ? O.renew ? 'O ' + esc(own.name) + ' quer que você fique, e outros times também procuraram você.' : 'O ' + esc(own.name) + ' não vai renovar. Escolha seu próximo clube.' : 'Seu contrato' + (O.loan ? ' com o ' + esc(own.name) : '') + ' vai até o fim de ' + seasonLabel(p.until) + '. ' + (O.loan ? 'O empréstimo acabou.' : 'Você pode ficar como está.') + (O.others.length || O.renew ? ' Estas propostas também estão na mesa.' : '')) + '</p>' +
+        '<div class="pj-ofs">' + (!O.end ? '<div class="card pj-of"><div class="pj-club">' + crest(own, 48) + '<div><b>' + esc(own.name) + '</b><small>Contrato atual</small></div></div><div class="kv"><span>Seu lugar no time</span><b>' + proRole(G, own) + '</b><span>Salário</span><b>' + fmtWage(p.wage) + '</b><span>Contrato</span><b>Até ' + seasonLabel(p.until) + '</b></div><button class="btn primary full" data-act="proPick" data-i="-1">' + (O.loan ? 'Voltar ao ' : 'Ficar no ') + esc(own.name) + '</button></div>' : '') + (O.renew ? card(O.renew, 'r') : '') + O.others.map((x, i) => card(x, i)).join('') + '</div>') +
       (last || proCanRetire(G) ? '<button class="btn' + (last ? ' primary big' : '') + ' full" data-act="proStop">Encerrar a carreira</button>' : '') + '</div>';
   },
 };
-ACTS.proPick = el => {
-  const G = UI.G, F = proFimState(G), i = el.dataset.i, x = i === '-1' ? null : i === 'r' ? F.o.renew : F.o.others[+i];
+ACTS.proPick = el => { const F = proFimState(UI.G), i = el.dataset.i; proTurn(i === '-1' ? null : i === 'r' ? F.o.renew : F.o.others[+i]); };
+function proTurn(x) {
+  const G = UI.G, F = proFimState(G);
   const run = () => {
     showLoading('Virando a temporada…');
     setTimeout(async () => {
@@ -19027,13 +19384,13 @@ ACTS.proPick = el => {
         G.pro.off = null; UI.proRes = null; UI.proEv = null; UI.proLg = null; UI.proCup = null;
         await autoSave(true); seasonPoint(G);
         hideLoading(); go('pro', { tab: 'hoje' });
-        toast(r.moved ? 'Bem-vindo ao ' + esc(proClub(G).name) + '.' : 'Começa a temporada ' + seasonLabel(G.season) + '.', 'ok');
+        toast(r.moved ? (x && !x.renew && !x.off ? 'Bem-vindo ao ' : 'Você está de volta ao ') + esc(proClub(G).name) + '.' : 'Começa a temporada ' + seasonLabel(G.season) + '.', 'ok');
       } catch (e) { hideLoading(); console.error(e); toast('Erro: ' + esc(e.message), 'err'); }
     }, 30);
   };
-  if (x && !x.renew) return confirmBox('Trocar de clube', 'Você deixa o ' + esc(proClub(G).name) + ' e assina com o <b>' + esc(G.clubs[x.c].name) + '</b> por ' + plural(x.years, 'temporada') + '.', 'Assinar', run);
+  if (x && !x.renew) return confirmBox('Trocar de clube', x.off ? 'Você assina com o <b>' + esc(G.clubs[x.c].name) + '</b> e se apresenta em ' + proGoWhen(G) + '. Até lá, segue no ' + esc(G.clubs[F.o.own].name) + '.' : x.stay ? 'Você assina em definitivo com o <b>' + esc(G.clubs[x.c].name) + '</b> por ' + plural(x.years, 'temporada') + '.' : 'Você deixa o ' + esc(G.clubs[F.o.own].name) + ' e assina com o <b>' + esc(G.clubs[x.c].name) + '</b> por ' + plural(x.years, 'temporada') + '.', 'Assinar', run);
   run();
-};
+}
 ACTS.proStop = () => confirmBox('Encerrar a carreira', 'Você se aposenta agora e a carreira fica guardada como está. Não dá para voltar atrás.', 'Pendurar as chuteiras', () => { const G = UI.G; proRetire(G, proFimState(G).r); G.pro.off = null; autoSave(true); go('prosum'); }, true);
 SCREENS.prosum = {
   shell: false,
@@ -19047,16 +19404,19 @@ SCREENS.prosum = {
 const PRO_NATS = ['BRA', 'ARG', 'URU', 'COL', 'CHI', 'POR', 'ESP', 'ENG', 'ITA', 'GER', 'FRA', 'NED', 'BEL', 'USA', 'MEX', 'JPN', 'KOR'];
 ACTS.newPro = el => { UI.newp = { slot: +el.dataset.s, name: '', nat: 'BRA', pos: 'ATA', foot: 'D', height: 178, style: 'goleador', origin: 'pequeno', look: { skin: 2, hair: 1, hairc: 0, beard: 0 } }; UI.draft = null; go('pronew'); };
 function proWizKeep(n) { const a = document.getElementById('pjName'), b = document.getElementById('pjNat'); if (a) n.name = a.value.trim(); if (b) n.nat = b.value; }
+function proLookHtml(L) {
+  const sw = (key, cols, lab) => '<div class="fld"><span>' + lab + '</span><div class="pj-sw">' + cols.map((c, i) => '<button class="' + (L[key] === i ? 'on" aria-pressed="true' : '') + '" style="background:' + c + '" data-act="pjLook" data-f="' + key + '" data-v="' + i + '" aria-label="' + lab + ' ' + (i + 1) + '"></button>').join('') + '</div></div>';
+  const chips = (key, names, lab) => '<div class="fld"><span>' + lab + '</span><div class="fchips">' + names.map((t, i) => '<button class="fchip' + (L[key] === i ? ' on" aria-pressed="true' : '') + '" data-act="pjLook" data-f="' + key + '" data-v="' + i + '">' + t + '</button>').join('') + '</div></div>';
+  return sw('skin', PRO_SKIN, 'Tom de pele') + chips('hair', PRO_HAIR, 'Cabelo') + sw('hairc', PRO_HAIRC, 'Cor do cabelo') + chips('beard', PRO_BEARD, 'Barba');
+}
 SCREENS.pronew = {
   shell: false,
   render: () => {
     const n = UI.newp, L = n.look, O = (v, c, t) => '<option value="' + v + '"' + (v === c ? ' selected' : '') + '>' + t + '</option>';
     const seg = (key, cur, list) => '<div class="seg">' + list.map(([k, t]) => '<button class="' + (k === cur ? 'on" aria-pressed="true' : '') + '" data-act="pjSet" data-f="' + key + '" data-v="' + k + '">' + t + '</button>').join('') + '</div>';
-    const sw = (key, cols, lab) => '<div class="fld"><span>' + lab + '</span><div class="pj-sw">' + cols.map((c, i) => '<button class="' + (L[key] === i ? 'on" aria-pressed="true' : '') + '" style="background:' + c + '" data-act="pjLook" data-f="' + key + '" data-v="' + i + '" aria-label="' + lab + ' ' + (i + 1) + '"></button>').join('') + '</div></div>';
-    const chips = (key, names, lab) => '<div class="fld"><span>' + lab + '</span><div class="fchips">' + names.map((t, i) => '<button class="fchip' + (L[key] === i ? ' on" aria-pressed="true' : '') + '" data-act="pjLook" data-f="' + key + '" data-v="' + i + '">' + t + '</button>').join('') + '</div></div>';
     const opts = (list, cur, f) => '<div class="opt-list">' + list.map(([k, t, d, x]) => '<button class="opt-card' + (k === cur ? ' on" aria-pressed="true' : '') + '" data-act="pjSet" data-f="' + f + '" data-v="' + k + '"><b>' + t + '</b><small>' + d + '</small>' + (x ? '<small class="pj-key">' + x + '</small>' : '') + '</button>').join('') + '</div>';
     return '<div class="wizard pj-wiz"><button class="btn ghost" data-act="backMenu">' + icon('back') + 'Voltar</button><h1>Crie seu jogador</h1>' +
-      '<div class="card pj-look"><div class="pj-prev">' + proFace(L, null, 148) + '</div><div>' + sw('skin', PRO_SKIN, 'Tom de pele') + chips('hair', PRO_HAIR, 'Cabelo') + sw('hairc', PRO_HAIRC, 'Cor do cabelo') + chips('beard', PRO_BEARD, 'Barba') + '</div></div>' +
+      '<div class="card pj-look"><div class="pj-prev">' + proFace(L, null, 148) + '</div><div>' + proLookHtml(L) + '</div></div>' +
       '<div class="card"><div class="pj-two"><label class="fld"><span>Nome na camisa</span><input id="pjName" maxlength="24" placeholder="Ex.: Juninho" value="' + esc(n.name) + '"></label>' +
         '<label class="fld"><span>Nacionalidade</span><select id="pjNat">' + PRO_NATS.map(c => O(c, n.nat, esc(NAT_NAME[c]))).join('') + '</select></label>' +
         '<label class="fld"><span>Altura</span><select data-change="pjHeight" aria-label="Altura">' + Array.from({ length: 21 }, (_, i) => 162 + i * 2).map(h => O(h, n.height, fmtDec((h / 100).toFixed(2)) + ' m')).join('') + '</select></label>' +
@@ -19067,7 +19427,7 @@ SCREENS.pronew = {
   },
 };
 ACTS.pjSet = el => { const n = UI.newp; proWizKeep(n); n[el.dataset.f] = el.dataset.v; if (el.dataset.f === 'pos') n.style = PRO_STYLES[n.pos][0].k; render(); };
-ACTS.pjLook = el => { proWizKeep(UI.newp); UI.newp.look[el.dataset.f] = +el.dataset.v; render(); };
+ACTS.pjLook = el => { const m = UI.modal && UI.newr; if (!m) proWizKeep(UI.newp); (m || UI.newp).look[el.dataset.f] = +el.dataset.v; if (m) renderModal(); else render(); };
 ACTS.pjHeight = el => { UI.newp.height = +el.value; };
 ACTS.pjNext = () => {
   const n = UI.newp;
@@ -19102,12 +19462,13 @@ ACTS.pjBack = () => { UI.draft = null; go('pronew'); };
 ACTS.pjCountry = el => { UI.newp.country = el.value; UI.newp.league = null; render(); };
 ACTS.pjLeague = el => { UI.newp.league = el.value; render(); };
 ACTS.pjClub = el => { const c = UI.draft.clubs[el.dataset.c]; confirmBox('Assinar com o ' + esc(c.name), 'Seu primeiro contrato profissional vai até o fim de ' + seasonLabel(UI.draft.season + 2) + '.', 'Assinar', () => proStart(el.dataset.c)); };
-function proStart(cid) {
+function proStart(cid) { proBegin(G => startProAt(G, cid, UI.newp)); }
+function proBegin(f) {
   showLoading('Montando as ligas pelo mundo… Leva alguns segundos.');
   setTimeout(async () => {
     try {
       const G = UI.draft;
-      startProAt(G, cid, UI.newp);
+      f(G);
       UI.G = G; UI.draft = null; UI.proRes = null; UI.proEv = null; UI.proLg = null; UI.proCup = null; UI.proSub = 'tab';
       await saveGame(G); await refreshSlots();
       hideLoading(); ensurePoint(G);
@@ -19291,5 +19652,160 @@ function proDraw(L, ctx, X, Y, r, pos, ball, z) {
     ctx.fillStyle = '#0f1726'; ctx.font = '800 ' + Math.round(R * 1.35) + 'px Archivo,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(n + 1), tx, ty + 0.5);
   });
 }
+
+// ===== 83-ui-agent.js =====
+// ============================================================
+// Interface: contrato, empresário, propostas e negociação da carreira de jogador; assumir um jogador que já existe
+//   Motor em 39-agent.js. A mesma janela de negociação vale durante a temporada e no fim dela.
+// ============================================================
+
+// ---------- propostas ----------
+function ofList(G) { return G.pro.ofs || []; }
+function ofFind(id) {
+  const P = UI.G.pro, F = P.over && P.off ? P.off.o : null;
+  return (F ? [F.renew].concat(F.others) : ofList(UI.G)).find(o => o && o.id === +id) || null;
+}
+function ofTitle(G, o) { const n = esc(G.clubs[o.c].name); return o.k === 'ren' ? 'O ' + n + ' quer renovar com você' : o.k === 'emp' ? 'O ' + n + ' quer você emprestado' : o.stay ? 'O ' + n + ' quer comprar você' : 'O ' + n + ' quer contratar você'; }
+function ofState(G, o) {
+  const c = esc(proClub(G).name);
+  if (o.k === 'ren' || o.k === 'emp') return '';
+  if (!o.fee) return 'Você chega sem custo: seu contrato acabou.';
+  return o.cl === 'multa' ? 'Pagou sua multa de ' + fmtMoney(o.fee) + '. O ' + c + ' não pode impedir.' : o.cl === 'ok' ? 'O ' + c + ' aceitou ' + fmtMoney(o.fee) + ' por você.' : 'O ' + c + ' recusou ' + fmtMoney(o.fee) + '. Quer ' + fmtMoney(o.need) + '.';
+}
+function ofDays(G, o) { const d = Math.max(0, o.exp - G.playedDays); return d <= 1 ? 'Vale até amanhã' : 'Vale por ' + d + ' dias'; }
+// no Hoje: uma decisão por proposta
+function proOfToday(G) {
+  const P = G.pro, d = P.deal;
+  return (d ? '<div class="dec ok">' + icon('swap') + '<div><p>Acordo assinado: você se apresenta ao ' + esc(G.clubs[d.c].name) + ' em ' + proGoWhen(G) + '.</p></div></div>' : '') +
+    ofList(G).map(o => '<div class="dec"><div class="dec-q">' + crest(G.clubs[o.c], 40) + '<div><h3>' + ofTitle(G, o) + '</h3><p>' + (o.k === 'emp' ? 'Até o fim da temporada. ' : fmtWage(o.wage) + ', ' + plural(o.years, 'temporada') + '. ') + (o.cl === 'nao' ? 'Seu clube recusou o valor. ' : '') + ofDays(G, o) + '.</p></div></div><div class="dec-op"><button data-act="pofOpen" data-id="' + o.id + '"><b>Ver proposta</b></button><button data-act="ofNo" data-id="' + o.id + '"><b>Recusar</b></button></div></div>').join('');
+}
+ACTS.ofNo = el => {
+  const G = UI.G, o = ofFind(el.dataset.id);
+  if (!o) return;
+  confirmBox('Recusar a proposta', o.k === 'ren' ? 'O ' + esc(G.clubs[o.c].name) + ' só volta a falar de contrato daqui a dois meses.' : 'O ' + esc(G.clubs[o.c].name) + ' retira a proposta. O técnico gosta de saber que você fica.', 'Recusar', () => { proRefuse(G, o.id); autoSave(); render(); });
+};
+ACTS.pofOpen = el => { const o = ofFind(el.dataset.id); if (o) ofShow(o); };
+function ofShow(o, note) {
+  UI.pneg = { id: o.id, q: { wage: o.wage / o.w0, years: o.years, luv: 1, cm: o.cm }, note: note || null };
+  openModal(ofModal, { cls: 'pj-neg', onClose: () => { UI.pneg = null; render(); } });
+}
+function ofModal() {
+  const G = UI.G, N = UI.pneg, o = N && ofFind(N.id);
+  if (!o) return '<h2>Proposta encerrada</h2><p>' + esc(N && N.note ? N.note.t : 'Ela não está mais na mesa.') + '</p><div class="row end"><button class="btn primary" data-act="closeModal">Fechar</button></div>';
+  const end = !!G.pro.over, c = G.clubs[o.c], q = N.q, A = proAg(G), u = proUntil(G, o, end), cur = proMe(G).wage, up = Math.round((o.wage / cur - 1) * 100), later = o.off && (end || G.day < CAL.winterStart);
+  const kv = (a, b) => '<span>' + a + '</span><b>' + b + '</b>';
+  const head = '<div class="pj-club">' + crest(c, 48) + '<div><b>' + ofTitle(G, o) + '</b><small>' + esc(G.leagues[c.league].name) + ', força ' + teamOvr(G, c.id) + '</small></div></div>';
+  const st = ofState(G, o), note = N.note ? '<div class="ch ' + (N.note.k || 'mid') + '"><b>' + esc(N.note.t) + '</b></div>' : '';
+  const terms = '<div class="kv">' + kv('Seu lugar no time', o.role) + (o.k === 'emp' ? kv('Salário', 'O mesmo de hoje') : kv('Salário', fmtWage(o.wage) + (up ? ' <em class="' + proSig(up) + '">' + signed(up) + '%</em>' : '')) + kv('Luvas na assinatura', fmtMoney(o.luv)) + kv('Multa', PRO_CLAUSE[o.cm].n.replace('Multa ', '').replace(/^./, x => x.toUpperCase()))) + kv('Vai até', 'Fim de ' + u.lb) + (later ? kv('Apresentação', proGoWhen(G).replace(/^./, x => x.toUpperCase())) : '') + '</div>';
+  const chip = (f, v, t) => '<button class="fchip' + (Math.abs((f === 'cm' ? 0 : q[f] - v)) < 0.001 && (f !== 'cm' || q.cm === v) ? ' on" aria-pressed="true' : '') + '" data-act="ofQ" data-f="' + f + '" data-v="' + v + '">' + t + '</button>', row = (t, h) => '<div class="fld"><span>' + t + '</span><div class="fchips">' + h + '</div></div>';
+  let ask = '';
+  if (o.k !== 'emp' && !o.done) {
+    const base = o.wage / o.w0, same = Math.abs(q.wage - base) < 0.001 && q.years === o.years && q.luv === 1 && q.cm === o.cm, ch = Math.round(proAskChance(G, o, q) * 100);
+    ask = '<h3>Pedir mais</h3>' + row('Salário', chip('wage', base, 'Como está') + [1.1, 1.2, 1.35].filter(m => m > base + 0.02).map(m => chip('wage', m, fmtWage(o.w0 * m))).join('')) + row('Temporadas', [1, 2, 3, 4, 5].map(y => chip('years', y, y)).join('')) + row('Luvas', chip('luv', 1, 'Como está') + chip('luv', 1.5, 'Metade a mais') + chip('luv', 2, 'O dobro')) + row('Multa rescisória', Object.keys(PRO_CLAUSE).map(k => chip('cm', k, PRO_CLAUSE[k].n.replace('Multa ', '').replace(/^./, x => x.toUpperCase()))).join('')) +
+      '<p class="small muted">Multa baixa facilita sair depois; multa alta agrada ao clube.</p>' +
+      '<button class="btn full" data-act="ofAsk"' + (same ? ' disabled' : '') + '>' + (same ? 'Mude algum item para pedir' : 'Fazer o pedido, chance de ' + ch + '%') + '</button><p class="small muted">' + (o.pat === 1 ? 'O clube está no limite: se recusar, a proposta sai da mesa.' : 'Se recusarem, você ainda tem ' + plural(o.pat - 1, 'tentativa') + '.') + '</p>';
+  } else if (o.done) ask = '<p class="small muted">Termos fechados. Falta só a sua assinatura.</p>';
+  const force = o.cl === 'nao' ? '<div class="ch lo"><b>' + st + '</b><p>Você pode pedir para sair. Se o clube negar, o técnico perde confiança em você.</p></div><button class="btn full" data-act="ofForce">Pedir para sair, chance de ' + Math.round(proForceChance(G, o) * 100) + '%</button>' : st ? '<p class="small muted">' + st + '</p>' : '';
+  return head + note + terms + (o.k !== 'emp' && A.com ? '<p class="small muted">' + A.n + ' fica com ' + Math.round(A.com * 100) + '% do salário e das luvas.</p>' : '') + force +
+    (o.cl === 'nao' ? '' : '<button class="btn primary big full" data-act="ofSign">' + (o.k === 'ren' ? 'Renovar' : o.k === 'emp' ? 'Aceitar o empréstimo' : later ? 'Assinar para ' + proGoWhen(G) : 'Assinar com o ' + esc(c.name)) + '</button>') + ask;
+}
+ACTS.ofQ = el => { const q = UI.pneg.q, f = el.dataset.f; q[f] = f === 'cm' ? el.dataset.v : +el.dataset.v; UI.pneg.note = null; renderModal(); };
+ACTS.ofAsk = () => {
+  const G = UI.G, N = UI.pneg, o = N && ofFind(N.id);
+  if (!o) return;
+  const r = proAsk(G, o, N.q);
+  if (!r) return;
+  if (o.dead && G.pro.over) { const F = G.pro.off.o; if (F.renew === o) F.renew = null; F.others = F.others.filter(x => x !== o); }
+  N.q = { wage: o.wage / o.w0, years: o.years, luv: 1, cm: o.cm }; N.note = { t: r.t, k: r.r === 'sim' ? 'hi' : r.r === 'meio' ? 'mid' : 'lo' };
+  autoSave(); renderModal();
+};
+ACTS.ofForce = () => { const G = UI.G, N = UI.pneg, o = N && ofFind(N.id), r = o && proForce(G, o); if (!r) return; N.note = { t: r.t, k: r.ok ? 'hi' : 'lo' }; autoSave(); renderModal(); };
+ACTS.ofSign = () => {
+  const G = UI.G, o = UI.pneg && ofFind(UI.pneg.id);
+  if (!o) return;
+  UI.pneg = null; UI.modal = null;
+  if (G.pro.over) { render(); return proTurn(o); }
+  const run = () => {
+    const r = proSign(G, o.id);
+    if (r.ok) { UI.proRes = null; UI.proEv = null; UI.proLg = null; UI.proCup = null; }
+    autoSave(); go('pro', { tab: r.moved ? 'hoje' : UI.tab.pro || 'hoje' });
+    toast(esc(r.t), r.ok ? 'ok' : 'info');
+  };
+  if (o.k === 'ren') return run();
+  render();
+  confirmBox(o.k === 'emp' ? 'Aceitar o empréstimo' : 'Trocar de clube', o.k === 'emp' ? 'Você joga pelo ' + esc(G.clubs[o.c].name) + ' até o fim da temporada e depois volta ao ' + esc(proClub(G).name) + '.' : o.off && G.day < CAL.winterStart ? 'Você segue no ' + esc(proClub(G).name) + ' até ' + proGoWhen(G) + ' e depois se apresenta ao ' + esc(G.clubs[o.c].name) + '. Não dá para voltar atrás.' : 'Você deixa o ' + esc(proClub(G).name) + ' agora e se apresenta ao ' + esc(G.clubs[o.c].name) + '.', o.k === 'emp' ? 'Aceitar' : 'Assinar', run);
+};
+
+// ---------- aba Contrato ----------
+function proMerc(G) {
+  const P = G.pro, p = proMe(G), A = proAg(G), c = proClub(G), own = proOwner(G), open = inTransferWindow(G), kv = (a, b) => '<span>' + a + '</span><b>' + b + '</b>';
+  const ofs = proOfToday(G), mk = proMarketWage(G, own, 70), dif = p.wage / mk;
+  const ask = (act, t, why, d) => '<button data-act="' + act + '"' + (why ? ' disabled' : '') + '><span><b>' + t + '</b><small>' + (why || d) + '</small></span></button>';
+  const S = proStatus(G), rw = proRenewWait(G), mw = proMoveWait(G), lw = proMoveWait(G, 1);
+  return '<div class="hj"><div class="col">' + (ofs || '<div class="card">' + emptyState(open ? 'Nenhuma proposta na mesa. A janela está aberta.' : 'Nenhuma proposta na mesa. As transferências reabrem em ' + dayMonthLong(G, G.day < CAL.winterStart ? CAL.winterStart : calYearLen(G)) + '.', 'swap') + '</div>') +
+      '<div class="card"><div class="card-h"><h3>Seu contrato</h3>' + (p.loan ? '<span class="pj-tag mid">Emprestado</span>' : '') + '</div><div class="pj-club">' + crest(own, 44) + '<div><b>' + esc(own.name) + '</b><small>' + (p.loan ? 'Jogando pelo ' + esc(c.name) + ' até o fim da temporada' : esc(G.leagues[own.league].name)) + '</small></div></div><div class="kv">' + kv('Salário', fmtWage(p.wage)) + (A.com && fmtWage(p.wage) !== fmtWage(p.wage * (1 - A.com)) ? kv('Na sua conta', fmtWage(p.wage * (1 - A.com))) : '') + kv('Vai até', 'Fim de ' + seasonLabel(p.until)) + kv('Multa', P.cm ? fmtMoney(P.cm.v) : 'Sem multa definida') + kv('Seu valor', fmtMoney(p.value)) + kv('Guardado', fmtMoney(P.money)) + '</div>' +
+      '<p class="small muted">' + (dif < 0.85 ? 'Você ganha menos do que um jogador do seu nível costuma ganhar neste clube.' : dif > 1.2 ? 'Seu salário está acima do que o clube paga a jogadores do seu nível.' : 'Seu salário está na média do que o clube paga a jogadores do seu nível.') + '</p></div></div>' +
+    '<div class="col"><div class="card"><div class="card-h"><h3>Pedidos</h3></div><div class="pj-plan">' + ask('askRen', 'Renovar o contrato', rw, 'Chance de o clube topar conversar: ' + Math.round(proRenewChance(G) * 100) + '%.') + ask('askMove', 'Procurar outro clube', mw, 'Seu ' + (P.ag.k === 'familia' ? 'pessoal' : 'empresário') + ' oferece você ao mercado. O técnico fica sabendo.') + ask('askLoan', 'Ser emprestado', lw, S.k === 'tit' ? 'Você é titular: o técnico não deve liberar.' : 'Para jogar mais, até o fim da temporada.') + '</div></div>' +
+      '<div class="card"><div class="card-h"><h3>Quem cuida da sua carreira</h3></div><div class="pj-plan"><button data-act="agOpen">' + icon('users') + '<span><b>' + A.n + '</b><small>' + (A.com ? Math.round(A.com * 100) + '% de comissão' : 'Sem comissão') + '. ' + A.t + '.</small></span><i>Trocar</i></button><button data-act="agWant">' + icon('target') + '<span><b>' + PRO_WANT[P.ag.w].n + '</b><small>É o que você pediu para procurar.</small></span><i>Mudar</i></button></div></div></div></div>';
+}
+function askDo(f) {
+  const G = UI.G, r = f(G);
+  if (!r) return;
+  autoSave(); render();
+  const o = r.id && proOfferById(G, r.id);
+  if (o) return ofShow(o, { t: r.t, k: 'hi' });
+  openModal(() => '<h2>' + (r.ok ? 'Boa notícia' : 'Não deu desta vez') + '</h2><p>' + esc(r.t) + '</p><div class="row end"><button class="btn primary" data-act="closeModal">Fechar</button></div>');
+}
+ACTS.askRen = () => askDo(proAskRenew);
+ACTS.askLoan = () => askDo(proAskLoan);
+ACTS.askMove = () => confirmBox('Procurar outro clube', 'O técnico vai saber que você quer sair e perde um pouco da confiança em você, mesmo que nenhuma proposta chegue.', 'Procurar', () => askDo(proAskMove));
+ACTS.agOpen = () => openModal(() => {
+  const G = UI.G, w = proAgWait(G), o = proMe(G).ovr;
+  return '<h2>Quem cuida da sua carreira</h2><p class="muted">' + (w ? 'Você trocou há pouco. Nova troca em ' + plural(w, 'dia') + '.' : 'Dá para trocar uma vez a cada seis meses.') + '</p><div class="opt-list">' + Object.keys(PRO_AGENTS).map(k => { const A = PRO_AGENTS[k], on = G.pro.ag.k === k, no = w || o < A.min; return '<button class="opt-card' + (on ? ' on" aria-pressed="true' : '') + '" data-act="agSet" data-k="' + k + '"' + (no && !on ? ' disabled' : '') + '><b>' + A.n + '</b><small>' + A.d + '</small><small class="pj-key">' + (A.com ? 'Fica com ' + Math.round(A.com * 100) + '%' : 'Sem comissão') + '. ' + A.t + '.' + (o < A.min ? ' Só atende a partir da força ' + A.min + '.' : '') + '</small></button>'; }).join('') + '</div>';
+});
+ACTS.agSet = el => { const G = UI.G; if (proAgSet(G, el.dataset.k)) { autoSave(); toast(PRO_AGENTS[el.dataset.k].n + ' cuida da sua carreira agora.', 'ok'); } closeModal(); render(); };
+ACTS.agWant = () => openModal(() => '<h2>O que procurar para você</h2><p class="muted">Muda quais clubes chegam com proposta. Pode trocar quando quiser.</p><div class="opt-list">' + Object.keys(PRO_WANT).map(k => '<button class="opt-card' + (UI.G.pro.ag.w === k ? ' on" aria-pressed="true' : '') + '" data-act="agWantSet" data-k="' + k + '"><b>' + PRO_WANT[k].n + '</b><small>' + PRO_WANT[k].d + '</small></button>').join('') + '</div>');
+ACTS.agWantSet = el => { UI.G.pro.ag.w = el.dataset.k; autoSave(); closeModal(); render(); };
+
+// ---------- assumir um jogador que já existe ----------
+ACTS.newReal = el => {
+  UI.modal = null; renderModal();
+  UI.newr = { slot: +el.dataset.s, q: '', country: 'Brasil', league: '', club: '', pos: '', look: { skin: 2, hair: 1, hairc: 0, beard: 0 } };
+  showLoading('Montando o mundo do futebol…');
+  setTimeout(() => {
+    try { UI.draft = newCareer({ slot: UI.newr.slot, managerName: 'Jogador', nat: 'BRA' }); }
+    catch (e) { hideLoading(); console.error(e); return toast('Erro ao criar o mundo: ' + esc(e.message), 'err'); }
+    hideLoading(); go('proreal');
+  }, 30);
+};
+const plainTxt = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function realList() {
+  const G = UI.draft, f = UI.newr, q = plainTxt(f.q);
+  const L = Object.values(G.players).filter(p => { if (!proRealOk(p)) return false; const c = G.clubs[p.club], l = G.leagues[c.league]; if (!l) return false; return q ? plainTxt(p.name).includes(q) && (!f.pos || p.pos === f.pos) : (!f.country || l.country === f.country) && (!f.league || l.id === f.league) && (!f.club || c.id === f.club) && (!f.pos || p.pos === f.pos); }).sort((a, b) => b.ovr - a.ovr || a.age - b.age);
+  return '<p class="small muted">' + (L.length > 60 ? 'Os 60 mais fortes de ' + L.length + ' jogadores.' : plural(L.length, 'jogador', 'jogadores') + '.') + '</p><div class="pj-real">' + L.slice(0, 60).map(p => '<button data-act="realPick" data-p="' + p.id + '">' + crest(G.clubs[p.club], 32) + '<span><b>' + esc(p.name) + '</b><small>' + p.age + ' anos, ' + esc(G.clubs[p.club].name) + '</small></span>' + posChip(p.pos) + ovrBadge(p.ovr) + '</button>').join('') + '</div>' + (L.length ? '' : emptyState('Ninguém com esses filtros.', 'search'));
+}
+SCREENS.proreal = {
+  shell: false,
+  render: () => {
+    const G = UI.draft, f = UI.newr, all = Object.values(G.leagues), cs = [...new Set(all.map(l => l.country))].sort((a, b) => a.localeCompare(b)), ls = all.filter(l => l.country === f.country).sort((a, b) => a.div - b.div), cl = (f.league ? G.leagues[f.league].clubs : [].concat(...ls.map(l => l.clubs))).map(id => G.clubs[id]).sort((a, b) => a.name.localeCompare(b.name));
+    const sel = (k, t, any, L) => '<label class="fld"><span>' + t + '</span><select data-change="realSel" data-k="' + k + '"><option value="">' + any + '</option>' + L.map(([v, n]) => '<option value="' + v + '"' + (f[k] === v ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label>';
+    return '<div class="wizard wide pj-wiz"><button class="btn ghost" data-act="backMenu">' + icon('back') + 'Voltar</button><h1>Quem você vai ser</h1><p class="muted">Você assume a carreira dele de onde está: mesmo clube, contrato, idade e força.</p>' +
+      '<label class="search-in">' + icon('search') + '<input data-input="realQ" value="' + esc(f.q) + '" placeholder="Nome do jogador" aria-label="Nome do jogador"></label>' +
+      '<div class="filters">' + sel('country', 'País do clube', 'Todos', cs.map(c => [c, c])) + sel('league', 'Divisão', 'Todas', f.country ? ls.map(l => [l.id, l.short]) : []) + sel('club', 'Clube', 'Todos', f.country ? cl.map(c => [c.id, c.name]) : []) + sel('pos', 'Posição', 'Todas', Object.keys(PRO_STYLES).map(k => [k, POS_LABEL[k]])) + '</div><div id="realList">' + realList() + '</div></div>';
+  },
+};
+ACTS.realSel = el => { const f = UI.newr, k = el.dataset.k; f[k] = el.value; if (k === 'country') f.league = f.club = ''; if (k === 'league') f.club = ''; render(); };
+ACTS.realQ = el => { UI.newr.q = el.value.trim(); const b = document.getElementById('realList'); if (b) b.innerHTML = realList(); };
+ACTS.realPick = el => {
+  const G = UI.draft, p = G.players[+el.dataset.p], c = G.clubs[p.club], st = (PRO_STYLES[p.pos].find(s => s.k === proStyleGuess(p)) || {}).n;
+  UI.newr.style = null;
+  openModal(() => {
+    const L = UI.newr.look, r = squadOf(G, c.id).filter(q => q.pos === p.pos && q.ovr > p.ovr).length, k = UI.newr.style || proStyleGuess(p);
+    return '<div class="pj-id">' + proFace(L, c.colors, 88) + '<div><h2>' + esc(p.name) + '</h2><p>' + flag(p.nat, 18) + ' ' + p.age + ' anos, ' + lowFirst(POS_LABEL[p.pos]) + '</p><p>' + esc(c.name) + '</p></div>' + ovrBadge(p.ovr, 'xl') + '</div><div class="kv"><span>Potencial</span><b>' + potLabel(p.pot).replace(/^de /, '').replace(/^./, x => x.toUpperCase()) + '</b><span>Salário</span><b>' + fmtWage(p.wage) + '</b><span>Contrato</span><b>Até o fim de ' + seasonLabel(Math.max(p.until, G.season), countryCal(c.country)) + '</b><span>Na posição</span><b>' + (r ? plural(r, 'jogador', 'jogadores') + ' à sua frente' : 'O mais forte do elenco') + '</b></div>' +
+      '<div class="fld"><span>Estilo</span><div class="fchips">' + PRO_STYLES[p.pos].map(s => '<button class="fchip' + (s.k === k ? ' on" aria-pressed="true' : '') + '" data-act="realStyle" data-k="' + s.k + '">' + s.n + '</button>').join('') + '</div></div><h3>Aparência</h3>' + proLookHtml(L) + '<button class="btn primary big full" data-act="realGo" data-p="' + p.id + '">Começar como ' + esc(p.name) + '</button>';
+  }, { cls: 'pj-neg' });
+};
+ACTS.realStyle = el => { UI.newr.style = el.dataset.k; renderModal(); };
+ACTS.realGo = el => { const id = +el.dataset.p, f = UI.newr; UI.modal = null; renderModal(); proBegin(G => { if (!startProReal(G, id, { look: f.look, style: f.style })) throw new Error('jogador indisponível'); }); };
 
 })();</script></body></html>
