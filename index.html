@@ -1686,6 +1686,7 @@ h3,.card h3,.card-h h3{font-size:16px;font-weight:700}
 .lc-me { display: flex; align-items: center; gap: 12px; text-align: left; } .lc-me > div { flex: 1; min-width: 0; } .lc-me b { display: block; font-size: 16px; } .lc-me small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); } .lc-me .rt { min-width: 56px; height: 44px; border-radius: 12px; background: var(--panel3); color: var(--text); font-size: 20px !important; } .lc-me .rt.hi { color: var(--ok); } .lc-me .rt.lo { color: var(--red); } .lc-me.big { background: var(--panel2); border-radius: 14px; padding: 12px; margin: 0 0 12px; }
 .lc-f { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 13px; color: var(--muted); } .lc-f .bar { flex: 1; } .lc-f .bar i { display: block; height: 100%; }
 .lc-ask { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 12px 0 0 !important; font-size: 14px; text-align: left; } .lc-ask span, .lc-ask small { color: var(--muted); font-size: 13px; } .lc-ask .up { color: var(--ok); } .lc-ask .dn { color: var(--gold); } .lc-ask.pre { justify-content: center; margin: 0 0 14px !important; text-align: center; } .lc-ask.pre small { flex-basis: 100%; } .ov-card .lc-ask { justify-content: center; }
+.lc-i > span.up { color: var(--ok); } .lc-i > span.dn { color: var(--red); } .lc-i.tot b, .lc-i.tot > span { font-size: 16px; font-weight: 700; }
 .lc-i { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); } .lc-i:first-child { border-top: 0; } .lc-i > .ico { width: 18px; height: 18px; flex: none; stroke-width: 3; } .lc-i.ok > .ico { color: var(--ok); } .lc-i.no > .ico { color: var(--red); } .lc-i > div { flex: 1; min-width: 0; } .lc-i.ok, .lc-i.no { color: var(--text); background: none; } .lc-i b { display: block; font-size: 14px; } .lc-i small { display: block; font-size: 13px; line-height: 1.35; color: var(--muted); } .lc-i > span { text-align: right; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; } .lc-e { padding: 10px 0; }
 .pm .mbig { grid-template-columns: 1.4fr 1fr; } .pm .mbig button:only-child { grid-column: 1 / -1; } .pm .mbig:empty { display: none; } .pm .act-col { max-height: none; } .pm .side-col { flex: 1 1 320px; min-height: 320px; }
 @media (max-width: 860px) {
@@ -2861,7 +2862,7 @@ function penaltyShootout(G, onPitch, x) {
 }
 
 // Notas individuais (0–10)
-function finishRatings(G, res, finalOnPitch) {
+function finishRatings(G, res, finalOnPitch, S) {
   const [gh, ga] = res.score;
   for (const pidStr in res.ps) {
     const pid = +pidStr;
@@ -2876,10 +2877,11 @@ function finishRatings(G, res, finalOnPitch) {
     r += ps.gl * 0.95 + ps.as * 0.55 + (gf > gc ? 0.3 : gf < gc ? -0.25 : 0);
     if (p.pos === 'GOL' || p.pos === 'ZAG' || p.pos === 'LAT') r += gc === 0 && mins >= 60 ? 0.6 : -0.22 * gc;
     if (p.pos === 'GOL') r += ps.sv * 0.25;
-    r += (p.ovr - 72) * 0.02;
+    r += Math.max(p.me ? 0 : -9, (p.ovr - 72) * 0.02); // o jogador do usuário não perde nota por ser garoto
     r -= ps.rc ? 1.5 : 0;
     r += proRate(G, pid);
-    if (mins < 20) r = 6.0 + (r - 6.0) * 0.4;
+    if (mins < 20) { const b = p.me ? 6.4 : 6.0; r = b + (r - b) * 0.4; }
+    if (S && S.pro && S.pro.pid === pid) r = (res.me = lcRate(S, 1)).v; // carreira de jogador: a nota é o que você fez
     ps.rt = round1(clamp(r, 3.0, 10));
   }
   // craque do jogo
@@ -5426,7 +5428,7 @@ function finishLive(S) {
     if (!ps) continue;
     ps.rt = liveRating(a);
   }
-  finishRatings(S.G, S.res, null);
+  finishRatings(S.G, S.res, null, S);
   anFinish(S);
   liveFeed(S, 'ft', 'Fim de jogo! ' + scoreLine(S) + (S.res.pens ? ' (pênaltis ' + S.res.pens.score[0] + '-' + S.res.pens.score[1] + ')' : '') + '.');
 }
@@ -12150,8 +12152,9 @@ function proPlay(G, att, S) {
   const before = { trust: P.trust, conf: P.conf, fad: P.fad };
   if (ps && ps.min > 0) {
     Object.assign(e, { min: ps.min, in: ps.in, gl: ps.gl, as: ps.as, rt: ps.rt, mom: res.mom === p.id ? 1 : 0, yc: ps.yc || 0, rc: ps.rc || 0, inj: ps.inj ? ps.inj.name : null, l: S ? proLiveLine(S, p, ps) : proLine(p, ps) });
-    const w = Math.sqrt(Math.min(1, ps.min / 90)), d = clamp((ps.rt - 6.5) * 2.4, -4, 5) * w + (e.mom ? 1.5 : 0) - (ps.rc ? 4 : 0) + (S ? 0 : P.att === 'ousado' && ps.rt < 6 ? -1.5 : P.att === 'simples' && ps.rt >= 6 ? 0.4 : 0);
-    proAdd(G, { trust: d, conf: (ps.rt - 6.5) * 5 * w + x * 1.2 + ps.gl * 2, fad: ps.min * (fm(G).tm.nutri ? 0.066 : 0.075) });
+    const w = Math.sqrt(Math.min(1, ps.min / 90)), d = clamp((ps.rt - 6.5) * 2.4, -3, 5) * w + (e.mom ? 1.5 : 0) - (ps.rc ? 4 : 0) + (S ? 0 : P.att === 'ousado' && ps.rt < 6 ? -1.5 : P.att === 'simples' && ps.rt >= 6 ? 0.4 : 0);
+    if (S && res.me) e.rb = res.me.part;
+    proAdd(G, { trust: d, conf: proConfFx(P, (ps.rt - 6.5) * 5 * w + x * 1.2 + ps.gl * 2), fad: ps.min * (fm(G).tm.nutri ? 0.066 : 0.075) });
     if (P.chance > 0) P.chance--;
     if (ps.rt > P.best.rt) P.best = { rt: ps.rt, s: G.season, d: G.day, opp: G.clubs[e.opp].name, gl: ps.gl, as: ps.as };
     if (!P.deb) { P.deb = { s: G.season, d: G.day, opp: G.clubs[e.opp].name }; e.deb = 1; proNews(G, 'Você estreou como profissional contra o ' + G.clubs[e.opp].name + '.', true); }
@@ -12171,6 +12174,8 @@ function proPlay(G, att, S) {
   P.lastPlayed = P.log.length - 1;
   return e;
 }
+// perto do topo a confiança sobe mais devagar; na queda, um jogo ruim não derruba tudo
+function proConfFx(P, v) { return v > 0 ? v * clamp((115 - P.conf) / 40, 0.3, 1) : Math.max(v, -7); }
 // números contados na partida jogada
 function proLiveLine(S, p, ps) { const a = S.pro.a || { pa: 0, pc: 0 }, o = { pas: a.pa, acc: Math.min(a.pa, a.pc) }; if (p.pos === 'GOL') o.sav = ps.sv; else { o.sho = Math.max(ps.gl, ps.sh); o.tk = Math.max(S.pro.list.filter(x => x.ok && x.n === 'Dar o bote').length, Math.round(ps.tk * { ZAG: 0.6, LAT: 0.7, VOL: 0.38, MEI: 0.3, PON: 0.12, ATA: 0.07 }[p.pos])); /* o motor conta toda disputa ganha */ o.dri = S.pro.dri; } return o; }
 // números do jogo coerentes com a nota, a posição e os minutos
@@ -12494,7 +12499,7 @@ function proTotals(G) {
 //   Cada opção: { n, d, p, u, t: [x, y] alvo no campo, tag: 'o' ousado | 's' seguro | 'c' coletivo, v: valor, run(ok) → { t, dt } }
 //   Sem S.pro nada aqui roda: a carreira de treinador não muda.
 // ============================================================
-const LC = { gap: 1.5, max: 13, top: 16, k: 0.6, w: 0.08, T: { GOL: 16, ZAG: 15, LAT: 16, VOL: 16, MEI: 17, PON: 17, ATA: 20 } };
+const LC = { base: 6.4, gap: 1.5, max: 13, top: 16, up: 0.1, hard: 0.3, down: 0.06, easy: 0.22, exp: { GOL: 1.9, ZAG: 1.5, LAT: 0.9, VOL: 1.6, MEI: 1.5, PON: 2.2, ATA: 2.6 }, T: { GOL: 16, ZAG: 15, LAT: 16, VOL: 16, MEI: 17, PON: 17, ATA: 20 } };
 // o que o técnico pede antes do jogo. Vale o que você escolhe, não o que dá certo
 const LC_ASK = {
   o: { n: 'Partir para cima', d: 'Ele quer ver você arriscar quando houver chance.', min: 0.5 },
@@ -12568,12 +12573,34 @@ function lanceChoose(S, i) {
   if (q.ask && l.o.some(x => x.tag === q.ask)) { q.had++; if (o.tag === q.ask) q.did++; }
   if (!o.free) {
     q.n++; if (ok) q.ok++;
-    if (me) me.contrib += (ok ? (1 - o.p) * LC.k : -o.p * LC.k) + (ok ? LC.w : -LC.w * 1.5);
+    o.r = ok ? o.r0 != null ? o.r0 : LC.up + LC.hard * (1 - o.p) : -LC.down - LC.easy * o.p;
+    q.pts = (q.pts || 0) + o.r;
   }
   const r = o.run(ok) || {};
-  q.res = { ok, t: r.t || '', n: o.n, p: o.p, u: o.u, at: S.clock + (r.dt || 0), half: S.half };
-  if (!o.free) q.list.push({ m: l.m, q: l.q, n: o.n, p: o.p, u: o.u, ok, t: r.t || '' });
+  q.res = { ok, t: r.t || '', n: o.n, p: o.p, u: o.u, r: o.free ? null : o.r, at: S.clock + (r.dt || 0), half: S.half };
+  if (!o.free) q.list.push({ m: l.m, q: l.q, n: o.n, p: o.p, u: o.u, r: o.r, ok, t: r.t || '' });
   return q.res;
+}
+
+// ---------- nota ----------
+// Conta aberta: parte de LC.base e soma cada parcela que aparece na súmula. Sem sorteio, força ou confiança no meio.
+//   lance certo vale mais quanto mais difícil; lance errado pesa mais quanto mais fácil
+//   f = fração do jogo já disputada, para a nota que aparece durante a partida
+function lcRate(S, f) {
+  const q = S.pro, p = S.G.players[q.pid], ps = S.res.ps[q.pid], a = q.a, s = q.side, gf = S.res.score[s], gc = S.res.score[1 - s];
+  const now = S.over ? S.res.min : S.clock / 60, mins = ps ? Math.max(0, (ps.off != null ? ps.off : now) - ps.in) : 0, k = Math.min(1, mins / 90);
+  const gk = p.pos === 'GOL', back = gk || p.pos === 'ZAG' || p.pos === 'LAT', big = gk ? 1 : p.pos === 'ZAG' ? 0.8 : 0.5, x = S.res.pens ? Math.sign(S.res.pens.score[s] - S.res.pens.score[1 - s]) : Math.sign(gf - gc);
+  const part = { lan: q.pts || 0, gol: ps ? ps.gl * 0.9 + ps.as * 0.6 : 0,
+    jogo: a ? clamp((a.contrib - LC.exp[p.pos] * k) * 0.25, -0.3, 0.4) : 0,
+    def: back ? (gc === 0 ? 0.5 * Math.min(1, mins / 60) * f : -0.15 * big * Math.max(0, gc - 1) * k) : 0,
+    res: (x > 0 ? 0.25 : x < 0 ? -0.15 : 0) * Math.min(1, mins / 45) * f, car: ps ? (ps.rc ? -1.5 : ps.yc ? -0.2 : 0) : 0 };
+  let v = LC.base; for (const i in part) v += part[i];
+  if (v > 8.6) { part.teto = (8.6 - v) * 0.4; v += part.teto; } // perto do 10 cada décimo custa mais
+  v = round1(clamp(v, 3, 10));
+  // as parcelas arredondadas fecham com a nota: a sobra fica em 'jogo'
+  let t = v - LC.base; for (const i in part) if (i !== 'jogo') t -= part[i] = round1(part[i]);
+  part.jogo = round1(t);
+  return { v, part };
 }
 
 // ---------- bola guiada: vai a quem o sorteio decidiu ----------
@@ -12713,7 +12740,7 @@ function lcBall(S, a, ask) {
     opts.push({ n: two ? 'Bater colocado' : rx < 86 ? 'Arriscar de longe' : 'Finalizar', d: two ? (calm ? 'Você tem tempo para escolher o canto' : 'Com o marcador em cima, fica mais difícil') : lcM(PL - rx) + ' do gol', p: gp * (two ? (calm ? 1.08 : 0.9) : 1), u: 'de gol', t: goal, tag: 'o', v: gp, run: ok => lcShoot(S, a, ok, {}) });
     if (two) opts.push({ n: 'Bater forte', d: 'Se o goleiro pegar, pode sobrar rebote', p: gp * (calm ? 0.94 : 1.04), u: 'de gol', t: [goal[0], 34 + (a.y > 34 ? 2.6 : -2.6)], tag: 'o', v: gp * 0.98, run: ok => lcShoot(S, a, ok, {}, true) });
   }
-  if (rx > 76 && Math.abs(ry - 34) > 14) opts.push(lcCross(S, a, T));
+  const cz = rx > 76 && Math.abs(ry - 34) > 14 && lcCross(S, a, T); if (cz) opts.push(cz); // sem ninguém na área não há cruzamento
   if (thr && thr.s > 0.12) opts.push(pass(thr, 'Lançar ' + lcNm(thr.b.p), 'Nas costas da defesa', 'o', 2.5));
   const drb = { n: run ? 'Avançar com a bola' : 'Partir para o drible', d: run ? 'Há campo aberto à frente' : foe ? lcNm(foe.p) + ' está a ' + lcM(dist(foe.x, foe.y, a.x, a.y)) : 'No um contra um', p: dr.s, u: 'de dar certo', t: [dr.x, dr.y], tag: 'o', v: dr.v, run: ok => lcDribble(S, a, dr, foe, ok) };
   if (best && best.v > -0.02) opts.push(pass(best, 'Tocar para ' + lcNm(best.b.p), lcCap(lcFree(S, best.b)) + ', ' + lcWhere(best.bx, best.by), 'c'));
@@ -12816,7 +12843,7 @@ function lcDef(S, me, o) {
       if (ok) { S.res.stats.passes[o.side]++; return { t: 'Você leu o passe e interceptou.', dt: lcFly(S, o, me, { x: me.x + (mate.x - me.x) * 0.35, y: me.y + (mate.y - me.y) * 0.35 }) }; }
       return { t: 'O passe passou e ' + lcNm(mate.p) + ' recebeu.', dt: lcPass(S, o, mate, mate.x, mate.y, true, 0) };
     } },
-    !inBox && ox > 50 && { n: 'Fazer a falta', d: yc ? 'Outro cartão tira você do jogo' : 'Para o ataque, com risco de cartão', p: 0.9, u: 'de parar a jogada', t: [o.x, o.y], tag: null, v: yc ? -0.15 : 0.006 - (ox > 74 ? 0.05 : 0), run: ok => { if (ok) { foul(S, me, o, 0.45); return { t: 'Falta. A jogada parou.' }; } o.running = 1; o.cd = 0.6; me.stun = 1; return { t: on + ' escapou do contato.' }; } }] });
+    !inBox && ox > 50 && { n: 'Fazer a falta', d: yc ? 'Quase metade vira cartão, e outro tira você do jogo' : 'Para o ataque. Quase metade vira cartão', p: 0.9, r0: 0.03, u: 'de parar a jogada', t: [o.x, o.y], tag: null, v: yc ? -0.15 : 0.006 - (ox > 74 ? 0.05 : 0), run: ok => { if (ok) { foul(S, me, o, 0.45); return { t: 'Falta. A jogada parou.' }; } o.running = 1; o.cd = 0.6; me.stun = 1; return { t: on + ' escapou do contato.' }; } }] });
 }
 
 // bola alta perto de você
@@ -13662,7 +13689,8 @@ function natPlay(G, att, S) {
   if (ps && ps.min > 0) {
     Object.assign(e, { min: ps.min, in: ps.in, gl: ps.gl, as: ps.as, rt: ps.rt, mom: res.mom === p.id ? 1 : 0, yc: ps.yc || 0, rc: ps.rc || 0, inj: ps.inj ? ps.inj.name : null, l: S ? proLiveLine(S, p, ps) : proLine(p, ps) });
     const w = Math.sqrt(Math.min(1, ps.min / 90)), big = P.camp.k === 'cup' ? T.kind === 'wc' ? 2.2 : 1.6 : 0.7;
-    proAdd(G, { conf: (ps.rt - 6.5) * 4 * w + x * 1.2 + ps.gl * 2, fad: ps.min * 0.05 });
+    if (S && res.me) e.rb = res.me.part;
+    proAdd(G, { conf: proConfFx(P, (ps.rt - 6.5) * 4 * w + x * 1.2 + ps.gl * 2), fad: ps.min * 0.05 });
     fmAdd(G, { fame: (Math.max(0, ps.rt - 6.6) * 0.8 + ps.gl * 0.6 + ps.as * 0.3 + (e.mom ? 0.6 : 0)) * big, fan: ps.gl * 0.6 });
     if (natCaps(G) === 1 && !P.real) { e.deb = 1; legMark(G, 'Estreia na seleção', 'Contra ' + e.on); }
     if (ps.gl && !P.ng1 && !P.real) { P.ng1 = 1; e.g1 = 1; legMark(G, 'Primeiro gol pela seleção', 'Contra ' + e.on); }
@@ -13755,7 +13783,7 @@ function legWorld(G) {
     const lg = Math.round((s.lgl || 0) * (0.5 + ec / 2) * 10) / 10;
     if (lg > 0 && (!boot || lg > boot.v)) boot = { id: p.id, n: p.name, c: c.name, gl: s.lgl, v: lg, me: p.me ? 1 : 0 };
     if (!u) continue;
-    L.push({ id: p.id, n: p.name, c: c.name, nat: p.nat, me: p.me ? 1 : 0, v: (u.rt - 6.5) * 9 + p.ovr * 0.95 + u.gl * 0.13 + u.as * 0.08 + c.fame * 0.1 + Math.min(7, won[c.id] || 0) + ((p.titles || []).some(t => t.s === S && /^Copa do Mundo/.test(t.name)) ? 4 : 0) });
+    L.push({ id: p.id, n: p.name, c: c.name, nat: p.nat, me: p.me ? 1 : 0, v: (u.rt - (p.me ? 6.8 : 6.5)) * 9 + p.ovr * 0.95 + u.gl * 0.13 + u.as * 0.08 + c.fame * 0.1 + Math.min(7, won[c.id] || 0) + ((p.titles || []).some(t => t.s === S && /^Copa do Mundo/.test(t.name)) ? 4 : 0) });
   }
   L.sort((a, b) => b.v - a.v || a.id - b.id);
   const i = L.findIndex(x => x.me);
@@ -16461,7 +16489,7 @@ SCREENS.settings = {
       '<label class="chk"><input type="checkbox" data-change="setChk" data-k="autoSave"' + (st.autoSave ? ' checked' : '') + '> Salvar automaticamente</label>' +
       '<label class="chk"><input type="checkbox" data-change="setChk" data-k="quickAll"' + (st.quickAll ? ' checked' : '') + '> Simular meus jogos sem assistir (modo rápido)</label></div>' +
       stopHtml() + backupHtml() +
-      '<div class="card"><h3>Sobre</h3><p class="small">Preleção, versão 69d4581d68. Traz 27 ligas e ' + Object.keys(G.clubs).length + ' clubes. Funciona offline: instale pelo menu do navegador (“Instalar app” / “Adicionar à tela inicial”).</p></div></div>';
+      '<div class="card"><h3>Sobre</h3><p class="small">Preleção, versão 5e0ef076b7. Traz 27 ligas e ' + Object.keys(G.clubs).length + ' clubes. Funciona offline: instale pelo menu do navegador (“Instalar app” / “Adicionar à tela inicial”).</p></div></div>';
   },
 };
 ACTS.setSpeed = el => { UI.G.settings.matchSpeed = +el.dataset.v; render(); };
@@ -16928,7 +16956,7 @@ function refreshSidePanel(force) {
     const live = Object.assign({}, st, { poss: [Math.round(S.poss[0] / tot * 100), 100 - Math.round(S.poss[0] / tot * 100)] });
     el.innerHTML = statsTable(live, S.teams[0].club, S.teams[1].club) + '<div class="evlist">' + S.res.events.filter(e => e.t === 'goal' || e.t === 'red' || e.t === 'yellow').map(e => '<div class="' + (e.s === 0 ? 'h' : 'a') + '">' + e.m + "' " + evIc(e.t) + ' ' + esc(UI.G.players[e.p] ? UI.G.players[e.p].name : '') + '</div>').join('') + '</div>';
   } else {
-    const col = side => '<div><h4>' + esc(S.teams[side].club.abbr) + '</h4>' + S.teams[side].agents.map(a => { const ps = S.res.ps[a.pid]; const rt = round1(liveRating(a, Math.min(1, S.clock / 5400))); return '<div class="rrow' + (a.on ? '' : ' off') + '"><span>' + (a.num || '') + ' ' + esc(shortName(a.p.name)) + (ps && ps.gl ? evIc('goal', ps.gl) : '') + (a.yc ? evIc('yellow') : '') + '</span><i class="cbar"><i style="width:' + Math.round(a.sta * 100) + '%;background:' + (a.sta > 0.75 ? '#62d2a0' : a.sta > 0.55 ? '#e0c14b' : '#ff7078') + '"></i></i>' + ratingBadge(rt) + '</div>'; }).join('') + '</div>';
+    const col = side => '<div><h4>' + esc(S.teams[side].club.abbr) + '</h4>' + S.teams[side].agents.map(a => { const ps = S.res.ps[a.pid]; const rt = round1(S.pro && a.pid === S.pro.pid ? lcRate(S, Math.min(1, S.clock / 5400)).v : liveRating(a, Math.min(1, S.clock / 5400))); return '<div class="rrow' + (a.on ? '' : ' off') + '"><span>' + (a.num || '') + ' ' + esc(shortName(a.p.name)) + (ps && ps.gl ? evIc('goal', ps.gl) : '') + (a.yc ? evIc('yellow') : '') + '</span><i class="cbar"><i style="width:' + Math.round(a.sta * 100) + '%;background:' + (a.sta > 0.75 ? '#62d2a0' : a.sta > 0.55 ? '#e0c14b' : '#ff7078') + '"></i></i>' + ratingBadge(rt) + '</div>'; }).join('') + '</div>';
     el.innerHTML = '<div class="ratings2">' + col(0) + col(1) + '</div>';
   }
 }
@@ -17044,7 +17072,7 @@ function refreshPanel() {
     inner = '<h2>' + (out ? 'Quem entra?' : 'Quem sai?') + '</h2><p class="muted">' + (out ? 'No lugar de <b>' + esc(shortName(out.p.name)) + '</b>. A nota mostra quanto cada um rende nessa posição.' : subsLeftTxt().replace('restam', 'Restam').replace('resta 1', 'Resta 1').replace('sem', 'Sem').replace(/(\d+)$/, x => x + (x === '1' ? ' troca' : ' trocas')) + '. A barra mostra o fôlego.') + '</p>' +
       (S.injuryAlert ? '<div class="alert err">' + icon('medic') + '<span>' + esc(G.players[S.injuryAlert].name) + ' está lesionado e precisa sair.</span></div>' : '') +
       '<div class="subs-grid' + (out ? ' pick-in' : '') + '"><div class="s-out"><h4>Em campo</h4>' +
-      onPitch(T).map(a => { const rt = round1(liveRating(a, Math.min(1, S.clock / 5400))); return '<div class="prow' + (L.selOut === a.pid ? ' sel' : '') + (pend.some(s => s.outPid === a.pid) ? ' dim' : '') + '" data-act="mOut" data-p="' + a.pid + '"><span class="pos" style="--pc:' + POS_COLOR[ROLE_POS[a.role]] + '">' + ROLE_LABEL[a.role] + '</span><span class="pn">' + esc(shortName(a.p.name)) + (a.yc ? evIc('yellow') : '') + (a.pid === S.injuryAlert ? '<span class="red">' + icon('medic') + '</span>' : '') + '</span><i class="cbar" title="Fôlego ' + Math.round(a.sta * 100) + '%"><i style="width:' + Math.round(a.sta * 100) + '%;background:' + (a.sta > 0.75 ? '#62d2a0' : a.sta > 0.55 ? '#e0c14b' : '#ff7078') + '"></i></i>' + ratingBadge(rt) + '</div>'; }).join('') +
+      onPitch(T).map(a => { const rt = round1(S.pro && a.pid === S.pro.pid ? lcRate(S, Math.min(1, S.clock / 5400)).v : liveRating(a, Math.min(1, S.clock / 5400))); return '<div class="prow' + (L.selOut === a.pid ? ' sel' : '') + (pend.some(s => s.outPid === a.pid) ? ' dim' : '') + '" data-act="mOut" data-p="' + a.pid + '"><span class="pos" style="--pc:' + POS_COLOR[ROLE_POS[a.role]] + '">' + ROLE_LABEL[a.role] + '</span><span class="pn">' + esc(shortName(a.p.name)) + (a.yc ? evIc('yellow') : '') + (a.pid === S.injuryAlert ? '<span class="red">' + icon('medic') + '</span>' : '') + '</span><i class="cbar" title="Fôlego ' + Math.round(a.sta * 100) + '%"><i style="width:' + Math.round(a.sta * 100) + '%;background:' + (a.sta > 0.75 ? '#62d2a0' : a.sta > 0.55 ? '#e0c14b' : '#ff7078') + '"></i></i>' + ratingBadge(rt) + '</div>'; }).join('') +
       '</div><div class="s-in">' + (out ? '<button class="btn small s-back" data-act="mOut" data-p="' + out.pid + '">' + icon('back') + 'Escolher outro para sair</button>' : '') + '<h4>Banco</h4>' + bench.map(p => '<div class="prow' + (pend.some(s => s.inPid === p.id) ? ' dim' : '') + '" data-act="mIn" data-p="' + p.id + '">' + posChip(p.pos) + '<span class="pn">' + esc(shortName(p.name)) + '</span>' + ovrBadge(fit(p)) + '</div>').join('') + '</div></div>' +
       (pend.length ? '<p class="small">Entram na próxima parada: ' + pend.map(s => esc(shortName(G.players[s.inPid].name)) + ' no lugar de ' + esc(shortName(G.players[s.outPid].name))).join('; ') + '.</p>' : '') +
       '<label class="chk"><input type="checkbox" data-change="mAssist"' + (S.autoUser ? ' checked' : '') + '> Deixar o assistente trocar por cansaço ou lesão</label>';
@@ -19752,7 +19780,7 @@ function proResHtml(G, e) {
     '<h2 class="pj-head">' + head + '</h2>' + (played ? '<div class="pj-note"><span class="rt ' + (e.rt >= 7.3 ? 'hi' : e.rt < 5.8 ? 'lo' : '') + '">' + fmtDec(e.rt.toFixed(1)) + '</span><div><b>Sua nota</b><small>' + e.min + ' minutos' + (e.in ? ', entrou aos ' + e.in : '') + '</small></div></div>' +
       '<div class="pj-kpi">' + (p.pos === 'GOL' ? kpi(L.sav || 0, 'defesas') + kpi(e.ga, 'gols sofridos') : kpi(e.gl, e.gl === 1 ? 'gol' : 'gols') + kpi(e.as, e.as === 1 ? 'assistência' : 'assistências') + kpi(L.sho || 0, 'finalizações') + kpi(L.tk || 0, 'desarmes') + kpi(L.dri || 0, 'dribles')) + kpi(e.ln ? L.acc || 0 : (L.acc || 0) + '/' + (L.pas || 0), 'passes certos') + '</div>' +
       (e.rc ? '<p class="hero-s">Você foi expulso e cumpre suspensão.</p>' : e.yc ? '<p class="hero-s">Você levou cartão amarelo.</p>' : '') + (e.inj ? '<p class="hero-s">Saiu machucado: ' + esc(e.inj.toLowerCase()) + '.</p>' : '') : '<p class="hero-s">O técnico não mexeu na sua posição.</p>') +
-    (e.pm ? '<p class="hero-s">' + (e.pm > 0 ? 'Promessa cumprida: a torcida comemorou com você.' : 'A promessa ficou no ar, e a torcida cobrou.') + '</p>' : '') + (e.ask ? '<p class="hero-s">' + (e.ask.met ? 'Você fez o que o técnico pediu: ' : 'O técnico queria mais disto: ') + lowFirst(LC_ASK[e.ask.k].n) + '.</p>' : '') + proFx(e.fx || {}) + '<button class="btn primary big js-go" data-act="proGo">' + icon('ff') + '<span class="go-t">Continuar</span></button><button class="btn sec big" data-act="openMatch" data-m="' + e.mid + '">Ver a súmula</button></div></section>' + (e.lances && e.lances.length ? '<div class="card"><div class="card-h"><h3>Seus lances</h3><span class="muted">' + e.ln.ok + ' de ' + e.ln.n + ' certos</span></div>' + lcListHtml(e.lances) + '</div>' : '');
+    (e.pm ? '<p class="hero-s">' + (e.pm > 0 ? 'Promessa cumprida: a torcida comemorou com você.' : 'A promessa ficou no ar, e a torcida cobrou.') + '</p>' : '') + (e.ask ? '<p class="hero-s">' + (e.ask.met ? 'Você fez o que o técnico pediu: ' : 'O técnico queria mais disto: ') + lowFirst(LC_ASK[e.ask.k].n) + '.</p>' : '') + proFx(e.fx || {}) + '<button class="btn primary big js-go" data-act="proGo">' + icon('ff') + '<span class="go-t">Continuar</span></button><button class="btn sec big" data-act="openMatch" data-m="' + e.mid + '">Ver a súmula</button></div></section>' + lcSumHtml(e) + (e.lances && e.lances.length ? '<div class="card"><div class="card-h"><h3>Seus lances</h3><span class="muted">' + e.ln.ok + ' de ' + e.ln.n + ' certos</span></div>' + lcListHtml(e.lances) + '</div>' : '');
 }
 function proEventHtml(G) {
   const E = G.pro.ev && PRO_EVENTS[G.pro.ev.k], done = UI.proEv && UI.proEv.g === G.created && UI.proEv.d === G.day ? UI.proEv.r : null;
@@ -19928,7 +19956,7 @@ function proCarr(G) {
     '<div class="card"><h3>Este aparelho</h3><div class="pj-act"><button class="btn" data-act="saveNow">' + icon('save') + 'Salvar</button><button class="btn" data-act="nav" data-to="settings">' + icon('gear') + 'Ajustes</button><button class="btn" data-act="quitMenu">' + icon('back') + 'Sair</button></div></div></div></div>';
 }
 function proSettings(G) {
-  return '<div class="page narrow"><div class="pl-back"><button class="btn icon" data-act="proTab" data-k="carr" aria-label="Voltar para Carreira">' + icon('back') + '</button><h1>Ajustes</h1></div><div class="card"><h3>Salvamento</h3><label class="chk"><input type="checkbox" data-change="setChk" data-k="autoSave"' + (G.settings.autoSave ? ' checked' : '') + '> Salvar automaticamente</label></div>' + backupHtml() + '<div class="card"><h3>Sobre</h3><p class="small">Preleção, versão 69d4581d68. Carreira de jogador.</p></div></div>';
+  return '<div class="page narrow"><div class="pl-back"><button class="btn icon" data-act="proTab" data-k="carr" aria-label="Voltar para Carreira">' + icon('back') + '</button><h1>Ajustes</h1></div><div class="card"><h3>Salvamento</h3><label class="chk"><input type="checkbox" data-change="setChk" data-k="autoSave"' + (G.settings.autoSave ? ' checked' : '') + '> Salvar automaticamente</label></div>' + backupHtml() + '<div class="card"><h3>Sobre</h3><p class="small">Preleção, versão 5e0ef076b7. Carreira de jogador.</p></div></div>';
 }
 
 // ---------- fichas rápidas (sem botões de mercado) ----------
@@ -20105,8 +20133,17 @@ function proMatchHtml(L) {
       '<div class="side-col"><div class="tabs small">' + [['mine', 'Seus lances'], ['feed', 'Narração'], ['stats', 'Números'], ['rates', 'Notas']].map(([k, l]) => '<button class="tab' + (L.tab === k ? ' on' : '') + '" data-act="mTab" data-t="' + k + '">' + l + '</button>').join('') + '</div><div class="mpanel" id="mpanel"></div></div></div></div><div id="mModal"></div></div>';
 }
 function lcUnit(o) { return '<b>' + Math.round(o.p * 100) + '%</b><small>' + o.u + '</small>'; }
+function lcSig(v) { const r = round1(v); return (r > 0 ? '+' : r < 0 ? '−' : '') + fmtDec(Math.abs(r).toFixed(1)); }
+// a conta da nota, parcela por parcela (e.rb vem de lcRate)
+function lcSumHtml(e) {
+  if (!e.rb) return '';
+  const N = { lan: ['Seus lances', e.ln ? e.ln.ok + ' de ' + e.ln.n + ' certos' : ''], gol: ['Gols e assistências', ''], def: ['Defesa', e.ga ? 'Gols sofridos' : 'Sem sofrer gol'], res: ['Resultado', e.x > 0 ? 'Vitória' : 'Derrota'], jogo: ['Resto do jogo', 'Passes e disputas sem a sua decisão'], car: ['Cartão', e.rc ? 'Expulsão' : 'Amarelo'], teto: ['Perto do 10', 'Cada décimo custa mais'] };
+  return '<div class="card"><div class="card-h"><h3>De onde veio a sua nota</h3></div><div class="lc-i"><div><b>Ponto de partida</b><small>Igual em todo jogo</small></div><span>' + fmtDec(LC.base.toFixed(1)) + '</span></div>' +
+    Object.keys(N).filter(k => e.rb[k] || (k === 'lan' && e.ln && e.ln.n)).map(k => '<div class="lc-i"><div><b>' + N[k][0] + '</b>' + (N[k][1] ? '<small>' + N[k][1] + '</small>' : '') + '</div><span class="' + (e.rb[k] > 0 ? 'up' : e.rb[k] < 0 ? 'dn' : '') + '">' + lcSig(e.rb[k]) + '</span></div>').join('') +
+    '<div class="lc-i tot"><div><b>Sua nota</b></div><span>' + fmtDec(e.rt.toFixed(1)) + '</span></div></div>';
+}
 function lcListHtml(list) {
-  return list.length ? list.slice().reverse().map(x => '<div class="lc-i ' + (x.ok ? 'ok' : 'no') + '">' + icon(x.ok ? 'check' : 'x') + '<div><b>' + esc(x.n) + '</b><small>' + esc(x.t || x.q) + '</small></div><span>' + esc(x.m) + '<small>' + Math.round(x.p * 100) + '%</small></span></div>').join('') : '<p class="muted small lc-e">Cada decisão sua aparece aqui, com a chance que ela tinha.</p>';
+  return list.length ? list.slice().reverse().map(x => '<div class="lc-i ' + (x.ok ? 'ok' : 'no') + '">' + icon(x.ok ? 'check' : 'x') + '<div><b>' + esc(x.n) + '</b><small>' + esc(x.t || x.q) + '</small></div><span>' + esc(x.m) + '<small>' + Math.round(x.p * 100) + '%' + (x.r != null ? ', ' + lcSig(x.r) : '') + '</small></span></div>').join('') : '<p class="muted small lc-e">Cada decisão sua aparece aqui, com a chance que ela tinha.</p>';
 }
 // onde você está no jogo: banco, campo ou já saiu
 function proWhere(S) { const q = S.pro, a = q.a; return !a ? 'banco' : a.on ? 'campo' : 'saiu'; }
@@ -20123,14 +20160,14 @@ function proPanel(L) {
   if (!el || !big) return;
   const r = q.res, open = S.lance, wait = r && !open && !L.seen && r.half === S.half && S.clock < r.at && S.ball.owner < 0 && !S.over;
   if (r && !open && !wait && L.seen !== r) { L.seen = r; L.resAt = performance.now(); refreshSidePanel(true); }
-  const show = r && !open && L.seen === r && performance.now() - L.resAt < 3600, w = proWhere(S), rt = q.a ? liveRating(q.a, Math.min(1, S.clock / 5400)) : 0;
+  const show = r && !open && L.seen === r && performance.now() - L.resAt < 3600, w = proWhere(S), rt = q.a ? lcRate(S, Math.min(1, S.clock / 5400)).v : 0;
   const key = open ? 'L' + q.n + open.m + open.q : wait ? 'W' + q.n : show ? 'R' + q.n : 'S' + w + (S.over ? 'f' : '') + L.fast + (q.auto ? 'a' : '') + (w === 'campo' ? rt.toFixed(1) + Math.round(q.a.sta * 20) : '') + q.n;
   if (key === L.pk) return;
   L.pk = key;
   el.className = 'lc' + (open ? ' ask' : wait ? ' wait' : show ? r.ok ? ' ok' : ' no' : '');
   if (open) el.innerHTML = '<div class="lc-q"><h2>' + esc(open.q) + '</h2><p>' + esc(open.s || '') + '</p></div><div class="lc-o">' + open.o.map((o, i) => '<button data-act="proLance" data-i="' + i + '"><i>' + (i + 1) + '</i><span><b>' + esc(o.n) + '</b><small>' + esc(o.d) + '</small></span><em>' + lcUnit(o) + '</em></button>').join('') + '</div>';
   else if (wait) el.innerHTML = '<div class="lc-r"><small>Você escolheu</small><h2>' + esc(r.n) + '</h2><p>' + Math.round(r.p * 100) + '% ' + r.u + '</p></div>';
-  else if (show) el.innerHTML = '<div class="lc-r">' + icon(r.ok ? 'check' : 'x') + '<h2>' + esc(r.t || (r.ok ? 'Deu certo.' : 'Não deu.')) + '</h2><p>' + esc(r.n) + ', ' + Math.round(r.p * 100) + '% ' + r.u + '</p></div>';
+  else if (show) el.innerHTML = '<div class="lc-r">' + icon(r.ok ? 'check' : 'x') + '<h2>' + esc(r.t || (r.ok ? 'Deu certo.' : 'Não deu.')) + '</h2><p>' + esc(r.n) + ', ' + Math.round(r.p * 100) + '% ' + r.u + (r.r != null ? '. Nota ' + lcSig(r.r) : '') + '</p></div>';
   else {
     const p = proMe(UI.G);
     el.innerHTML = w === 'campo' ? '<div class="lc-me">' + proFace(UI.G.pro.look, proKit(UI.G).colors, 52) + '<div><b>' + esc(p.name) + '</b><small>' + (q.n ? q.ok + ' de ' + plural(q.n, 'lance certo', 'lances certos') : 'O jogo para quando a decisão for sua') + '</small></div><span class="rt ' + (rt >= 7.3 ? 'hi' : rt < 5.8 ? 'lo' : '') + '">' + fmtDec(rt.toFixed(1)) + '</span></div><div class="lc-f"><span>Fôlego</span><i class="bar"><i style="width:' + Math.round(q.a.sta * 100) + '%;background:' + (q.a.sta > 0.75 ? 'var(--ok)' : q.a.sta > 0.55 ? 'var(--gold)' : 'var(--red)') + '"></i></i></div>' + proAskHtml(S)
@@ -20172,7 +20209,7 @@ function proOverlay(L, now) {
   const S = L.S, q = S.pro, G = UI.G, p = proMe(G), w = proWhere(S), me = w === 'banco' ? null : q.a;
   if (L.replay && !L.replay.lead) return null;
   if (S.pausedFor === 'lance') return { kind: '', html: '' };
-  const rt = me && S.res.ps[p.id] ? (S.over ? S.res.ps[p.id].rt : liveRating(me, Math.min(1, S.clock / 5400))) : 0;
+  const rt = me && S.res.ps[p.id] ? (S.over ? S.res.ps[p.id].rt : lcRate(S, Math.min(1, S.clock / 5400)).v) : 0;
   const mine = me ? '<div class="lc-me big">' + proFace(G.pro.look, proKit(G).colors, 60) + '<div><b>' + (w === 'saiu' ? proOutTxt(S) : S.over ? 'Sua nota' : 'Sua nota até aqui') + '</b><small>' + (q.n ? q.ok + ' de ' + plural(q.n, 'lance certo', 'lances certos') : 'Nenhum lance decidido') + '</small></div><span class="rt ' + (rt >= 7.3 ? 'hi' : rt < 5.8 ? 'lo' : '') + '">' + fmtDec(rt.toFixed(1)) + '</span></div>' : '';
   if (S.over) {
     const pens = S.res.pens, mom = S.res.mom && G.players[S.res.mom];
